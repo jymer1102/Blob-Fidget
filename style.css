@@ -8,7 +8,7 @@
   hover borders, glows, hover text, focus rings, "tilt on" button state,
   and the blob's default tint.
   Use a 6-digit hex (e.g. #4faafe). Everything below is derived from it.
-  (The favicon and social-card images are pictures, so those are separate.)
+  (The favicon is a picture, so it is separate. It is also the image used for link previews.)
   ========================================================================== */
 :root {
   --accent: #4faafe;
