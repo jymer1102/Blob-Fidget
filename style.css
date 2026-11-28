@@ -3,6 +3,17 @@
   Design tokens, buttons and cursors follow the jymer1102.com site styles.
   ========================================================================== */
 
+/* ==========================================================================
+  ACCENT COLOUR — change this one line to recolour everything blue:
+  hover borders, glows, hover text, focus rings, "tilt on" button state,
+  and the blob's default tint.
+  Use a 6-digit hex (e.g. #4faafe). Everything below is derived from it.
+  (The favicon and social-card images are pictures, so those are separate.)
+  ========================================================================== */
+:root {
+  --accent: #4faafe;
+}
+
 /* --------------------------------------------------------------------------
   1. Design tokens
   -------------------------------------------------------------------------- */
@@ -10,11 +21,10 @@
   --bg: #0a0a0c;
   --bg-raised: #111116;
   --border: rgba(255, 255, 255, 0.07);
-  --border-hover: rgba(30, 86, 224, 0.85);
 
-  --accent: #1e56e0;
-  --accent-bright: #4faafe;
-  --accent-glow: rgba(30, 86, 224, 0.35);
+  /* Derived from --accent (don't edit; change --accent above) */
+  --border-hover: color-mix(in srgb, var(--accent) 85%, transparent);
+  --accent-glow: color-mix(in srgb, var(--accent) 40%, transparent);
 
   --text-1: #f7f7f7;
   --text-2: #a3a3ac;
@@ -60,7 +70,7 @@ body {
 
 button:focus-visible,
 input:focus-visible {
-  outline: 2px solid var(--accent-bright);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
   border-radius: 4px;
 }
@@ -128,6 +138,11 @@ input:focus-visible {
   border-color: rgba(255, 255, 255, 0.35);
 }
 
+.color-picker:hover span {
+  color: var(--accent);
+  text-shadow: 0 0 10px var(--accent-glow);
+}
+
 .color-picker span {
   color: var(--text-2);
   font-family: var(--font-mono);
@@ -181,7 +196,11 @@ input:focus-visible {
 
 .tilt-btn:hover,
 .tilt-btn.is-on {
-  color: var(--accent-bright);
+  color: var(--accent);
+}
+
+.tilt-btn:hover {
+  text-shadow: 0 0 10px var(--accent-glow);
 }
 
 .tilt-btn.is-on {
