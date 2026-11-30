@@ -73,6 +73,28 @@ export function hexToRgb(hex) {
     : { r: 0, g: 255, b: 170 };
 }
 
+/** {r,g,b} (0-255) to {h (degrees), s (0-100), l (0-100)}. */
+export function rgbToHsl({ r, g, b }) {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  const d = max - min;
+  let h = 0;
+  let s = 0;
+  if (d > 0) {
+    s = d / (1 - Math.abs(2 * l - 1));
+    if (max === rn) h = ((gn - bn) / d) % 6;
+    else if (max === gn) h = (bn - rn) / d + 2;
+    else h = (rn - gn) / d + 4;
+    h *= 60;
+    if (h < 0) h += 360;
+  }
+  return { h, s: s * 100, l: l * 100 };
+}
+
 /** Fully saturated colour for a hue in degrees, as "#rrggbb". */
 export function hueToHex(hue) {
   const channel = (offset) => {
