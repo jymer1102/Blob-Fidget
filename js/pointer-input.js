@@ -3,7 +3,7 @@
  *
  * Exposes a plain state object the rest of the app reads every frame:
  *   x, y       latest pointer position (CSS px)
- *   held       true while the blob should be carried
+ *   held       true while the blob should be carried (a pressed button, or the lock is on)
  *   hovering   a mouse is over the page (used for the hover cursor)
  *   pressedAt  performance.now() when the current press started
  *
@@ -24,6 +24,7 @@ export class PointerInput {
     this.ignoreSelector = ignoreSelector;
 
     this._activeId = null; // pointerId currently carrying the blob
+    this._locked = false; // lock button: the blob stays with the cursor without pressing
     this._releaseTimer = 0;
 
     this._onDown = this._onDown.bind(this);
@@ -50,6 +51,18 @@ export class PointerInput {
     window.removeEventListener("mouseout", this._onLeaveWindow);
     window.removeEventListener("blur", this._onBlur);
     clearTimeout(this._releaseTimer);
+  }
+
+  /** Lock the blob to the cursor (or let it go). Only the mouse position is followed while locked. */
+  setLocked(locked) {
+    this._locked = locked;
+    clearTimeout(this._releaseTimer);
+    if (locked) {
+      this.state.held = true;
+      this.state.pressedAt = performance.now();
+    } else if (this._activeId === null) {
+      this._release();
+    }
   }
 
   _onDown(event) {
@@ -105,6 +118,6 @@ export class PointerInput {
   }
 
   _release() {
-    this.state.held = false;
+    this.state.held = this._locked;
   }
 }
