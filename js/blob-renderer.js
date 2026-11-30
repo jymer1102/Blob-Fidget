@@ -1,14 +1,21 @@
 /**
  * Draws the blob as a glossy 3D object lit from one fixed direction.
  *
- * Every shade (highlight, shadow, rim) is built from the blob's own hue, never
- * from black or white overlays, so the colour stays the same however the blob
- * is squashed or stretched. Takes a list of {x, y} rim points and a hex
- * colour; owns no physics.
+ * The look is built to stay the same however the blob is dragged:
+ *   - nothing is remembered between frames, so nothing can get stuck;
+ *   - the lighting is measured from the blob's current outline every frame, so
+ *     it always spans the whole shape, however stretched, squashed or twisted;
+ *   - every shade is the blob's own hue (never black or white overlays), so the
+ *     colour can't drift toward grey.
+ *
+ * Takes a list of {x, y} rim points and a hex colour; owns no physics.
  */
 
 import { BLOB, RENDER } from "./config.js";
-import { analyzeShape, clamp, hexToRgb, rgbToHsl } from "./geometry.js";
+import { clamp, hexToRgb, rgbToHsl } from "./geometry.js";
+
+const EDGE_STEPS = 24; // layers that fake a soft edge falloff
+const EDGE_ALPHA = 0.04; // strength of each layer
 
 export class BlobRenderer {
   constructor(canvas) {
@@ -17,7 +24,6 @@ export class BlobRenderer {
     this.width = 0;
     this.height = 0;
     this.dpr = 1;
-    this.look = null; // smoothed highlight values, so the lighting glides instead of jumping
   }
 
   resize(width, height) {
@@ -33,85 +39,82 @@ export class BlobRenderer {
     const { ctx, width, height } = this;
     ctx.fillStyle = RENDER.BACKGROUND;
     ctx.fillRect(0, 0, width, height);
-    if (points.length === 0) return;
+    if (points.length < 3 || !points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))) return;
 
-    const shape = analyzeShape(points);
-    if (![shape.cx, shape.cy, shape.maxDist].every(Number.isFinite) || shape.maxDist < 1) return;
-
-    const look = this._updateLook(points, shape);
-    if (!Object.values(look).every(Number.isFinite)) return;
-
+    const frame = this._measure(points);
     const tones = this._tones(colorHex);
     const outline = () => this._traceOutline(points);
 
-    this._drawGlow(tones, shape, outline);
-    this._drawBody(tones, shape, look, outline);
-    this._drawShading(tones, points, shape, look, outline);
+    this._drawGlow(tones, outline);
+    this._drawBody(tones, frame, outline);
+    this._drawShading(tones, frame, outline);
+  }
+
+  /**
+   * Where the blob sits relative to the light, measured fresh each frame:
+   * its centre, how far it reaches toward / away from the light, and how wide
+   * it is across the light direction.
+   */
+  _measure(points) {
+    let cx = 0;
+    let cy = 0;
+    for (const p of points) {
+      cx += p.x;
+      cy += p.y;
+    }
+    cx /= points.length;
+    cy /= points.length;
+
+    const dx = Math.cos(RENDER.LIGHT_ANGLE);
+    const dy = Math.sin(RENDER.LIGHT_ANGLE);
+    let toward = 0; // farthest reach toward the light
+    let away = 0; // farthest reach away from it
+    let across = 0; // half-width perpendicular to the light
+    for (const p of points) {
+      const px = p.x - cx;
+      const py = p.y - cy;
+      const along = px * dx + py * dy;
+      toward = Math.max(toward, along);
+      away = Math.max(away, -along);
+      across = Math.max(across, Math.abs(-px * dy + py * dx));
+    }
+    toward = Math.max(toward, 6);
+    away = Math.max(away, 6);
+    across = Math.max(across, 6);
+
+    return {
+      cx,
+      cy,
+      dx,
+      dy,
+      toward,
+      away,
+      across,
+      // Gradient line from the lit end of the blob to its shadowed end.
+      litX: cx + dx * toward,
+      litY: cy + dy * toward,
+      darkX: cx - dx * away,
+      darkY: cy - dy * away,
+    };
   }
 
   /**
    * Every shade of the blob, all from one hue. Lightness moves, hue stays,
-   * and saturation is kept up in the shadows so they stay colourful, not grey.
+   * and saturation is kept up in the shadows so they stay colourful.
    */
   _tones(colorHex) {
     const { h, s, l } = rgbToHsl(hexToRgb(colorHex));
     const hsla = (sat, light, a = 1) => `hsla(${h.toFixed(1)},${clamp(sat, 0, 100).toFixed(1)}%,${clamp(light, 0, 100).toFixed(1)}%,${a})`;
     return {
       base: hsla(s, l),
-      glow: hsla(s, l, 0.45),
-      glowSoft: (a) => hsla(s, l, a),
-      lit: hsla(s * 0.95, l + (100 - l) * 0.3),
+      glow: hsla(s, l, 0.5),
+      lit: hsla(s * 0.95, l + (100 - l) * 0.28),
+      shadow: hsla(s * 1.05 + 4, l * 0.66),
+      edge: (a) => hsla(s * 1.05 + 6, l * 0.3, a),
+      rim: (a) => hsla(100, clamp(l, 45, 62), a), // reflected light: vivid, not pale
       sheen: (a) => hsla(s, l + (100 - l) * 0.5, a),
       spec: (a) => hsla(s * 0.6, 96, a),
-      shadow: hsla(s * 1.05 + 4, l * 0.62),
-      deep: hsla(s * 1.05 + 6, l * 0.34),
-      deepA: (a) => hsla(s * 1.05 + 6, l * 0.3, a),
-      bounce: (a) => hsla(100, clamp(l, 45, 62), a),
     };
-  }
-
-  /**
-   * Finds where the highlight belongs. The light direction is fixed, so the
-   * highlight rides along the blob's lit edge instead of hopping around as
-   * the shape changes. Eased so it glides.
-   */
-  _updateLook(points, shape) {
-    const { cx, cy, maxDist } = shape;
-    const angle = RENDER.LIGHT_ANGLE;
-    const dx = Math.cos(angle);
-    const dy = Math.sin(angle);
-
-    // How far the blob reaches toward the light, and sideways across it.
-    let toward = 0;
-    let across = 0;
-    for (const p of points) {
-      const px = p.x - cx;
-      const py = p.y - cy;
-      toward = Math.max(toward, px * dx + py * dy);
-      across = Math.max(across, Math.abs(-px * dy + py * dx));
-    }
-
-    const target = {
-      highlightX: cx + dx * toward * 0.5,
-      highlightY: cy + dy * toward * 0.5,
-      radius: maxDist,
-      major: clamp(across * 0.55, 8, BLOB.RADIUS * 0.7),
-      minor: clamp(toward * 0.3, 6, BLOB.RADIUS * 0.3),
-    };
-
-    if (!this.look) {
-      this.look = { ...target };
-      return this.look;
-    }
-    const fast = RENDER.FAST_EASE;
-    const slow = RENDER.SLOW_EASE;
-    const l = this.look;
-    l.highlightX += (target.highlightX - l.highlightX) * fast;
-    l.highlightY += (target.highlightY - l.highlightY) * fast;
-    l.radius += (target.radius - l.radius) * fast;
-    l.major += (target.major - l.major) * slow;
-    l.minor += (target.minor - l.minor) * slow;
-    return l;
   }
 
   /** Smooth closed curve through the rim points. */
@@ -128,115 +131,97 @@ export class BlobRenderer {
     ctx.closePath();
   }
 
-  /** Soft coloured halo behind the blob. */
-  _drawGlow(tones, shape, outline) {
+  /** Soft coloured halo behind the blob (the body is painted over the shape itself). */
+  _drawGlow(tones, outline) {
     const ctx = this.ctx;
-    const r = shape.maxDist;
-    const halo = ctx.createRadialGradient(shape.cx, shape.cy, r * 0.4, shape.cx, shape.cy, r * 1.9);
-    halo.addColorStop(0, tones.glowSoft(0));
-    halo.addColorStop(0.5, tones.glowSoft(0.12));
-    halo.addColorStop(1, tones.glowSoft(0));
-
+    ctx.save();
     ctx.beginPath();
     outline();
     ctx.shadowColor = tones.glow;
-    ctx.shadowBlur = 65 * this.dpr;
-    ctx.fillStyle = halo;
+    ctx.shadowBlur = 60 * this.dpr;
+    ctx.fillStyle = tones.base;
     ctx.fill();
-    ctx.shadowBlur = 0;
+    ctx.restore();
   }
 
-  /** The body: its own colour across most of it, lighter toward the light, deeper (same hue) away from it. */
-  _drawBody(tones, shape, look, outline) {
+  /** Flat colour with a smooth light-to-shadow sweep that always spans the whole blob. */
+  _drawBody(tones, f, outline) {
     const ctx = this.ctx;
-    const dx = Math.cos(RENDER.LIGHT_ANGLE);
-    const dy = Math.sin(RENDER.LIGHT_ANGLE);
-    const r = look.radius;
-
-    const body = ctx.createRadialGradient(
-      look.highlightX, look.highlightY, r * 0.05,
-      shape.cx - dx * r * 0.25, shape.cy - dy * r * 0.25, r * 1.25,
-    );
-    body.addColorStop(0, tones.lit);
-    body.addColorStop(0.22, tones.lit);
-    body.addColorStop(0.5, tones.base);
-    body.addColorStop(0.82, tones.shadow);
-    body.addColorStop(1, tones.deep);
+    const sweep = ctx.createLinearGradient(f.litX, f.litY, f.darkX, f.darkY);
+    sweep.addColorStop(0, tones.lit);
+    sweep.addColorStop(0.35, tones.base);
+    sweep.addColorStop(0.7, tones.base);
+    sweep.addColorStop(1, tones.shadow);
 
     ctx.beginPath();
     outline();
-    ctx.fillStyle = body;
+    ctx.fillStyle = sweep;
     ctx.fill();
   }
 
-  /** Inner shadow, reflected rim light, soft sheen and a crisp glint, all clipped to the body. */
-  _drawShading(tones, points, shape, look, outline) {
+  /** Soft dark edge, reflected rim light, broad sheen and a crisp glint, all clipped to the body. */
+  _drawShading(tones, f, outline) {
     const ctx = this.ctx;
-    const dpr = this.dpr;
-    // Shading widths stay near the resting size, so a stretched blob isn't swamped by edge shading.
-    const r = clamp(look.radius, BLOB.RADIUS * 0.8, BLOB.RADIUS * 1.15);
-    const dx = Math.cos(RENDER.LIGHT_ANGLE);
-    const dy = Math.sin(RENDER.LIGHT_ANGLE);
-
-    // Bounding box of the blob, so the shadow paths stay small.
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    for (const p of points) {
-      minX = Math.min(minX, p.x);
-      minY = Math.min(minY, p.y);
-      maxX = Math.max(maxX, p.x);
-      maxY = Math.max(maxY, p.y);
-    }
-
-    /** Inner shadow: the blob's edge casts `color` inward, shifted by (ox, oy). */
-    const innerShadow = (color, blur, ox, oy) => {
-      const m = blur * 1.5 + Math.hypot(ox, oy) + 20;
-      ctx.save();
-      ctx.beginPath();
-      outline();
-      ctx.clip();
-      ctx.beginPath();
-      ctx.rect(minX - m, minY - m, maxX - minX + m * 2, maxY - minY + m * 2);
-      outline();
-      ctx.shadowColor = color;
-      ctx.shadowBlur = blur * dpr;
-      ctx.shadowOffsetX = ox * dpr;
-      ctx.shadowOffsetY = oy * dpr;
-      ctx.fillStyle = "#000";
-      ctx.fill("evenodd");
-      ctx.restore();
-    };
-
-    // Depth: the edge darkens (in the blob's own deep colour), most on the side away from the light.
-    innerShadow(tones.deepA(0.95), r * 0.5, dx * r * 0.14, dy * r * 0.14);
-    // Reflected light hugging the shadow-side edge makes it read as a rounded 3D form.
-    innerShadow(tones.bounce(0.55), r * 0.1, dx * r * 0.06, dy * r * 0.06);
+    const R = BLOB.RADIUS;
 
     ctx.save();
     ctx.beginPath();
     outline();
     ctx.clip();
+    ctx.lineJoin = "round";
 
-    const glint = (cx, cy, major, minor, stops) => {
+    // Depth: the edge darkens toward the rim. Stacked strokes build a soft falloff
+    // that follows the outline, so it works for any shape and never flips or vanishes.
+    const edgeWidth = R * 0.34; // visible width of the dark edge
+    ctx.strokeStyle = tones.edge(EDGE_ALPHA);
+    for (let i = 0; i < EDGE_STEPS; i++) {
+      ctx.lineWidth = 2 * edgeWidth * (1 - i / EDGE_STEPS);
+      ctx.beginPath();
+      outline();
+      ctx.stroke();
+    }
+
+    // Reflected light hugging the edge on the shadowed side, so it reads as rounded.
+    // A few thinning strokes give it a soft inner edge instead of a hard line.
+    for (const width of [16, 11, 7, 3]) {
+      const bounce = ctx.createLinearGradient(f.litX, f.litY, f.darkX, f.darkY);
+      bounce.addColorStop(0, tones.rim(0));
+      bounce.addColorStop(0.55, tones.rim(0));
+      bounce.addColorStop(1, tones.rim(0.3));
+      ctx.strokeStyle = bounce;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      outline();
+      ctx.stroke();
+    }
+
+    // Highlight: rides along the lit edge, kept inside the body and a steady size.
+    const reach = Math.min(f.toward * 0.55, R * 0.55);
+    const hx = f.cx + f.dx * reach;
+    const hy = f.cy + f.dy * reach;
+    const major = clamp(f.across * 0.5, 12, R * 0.62);
+    const minor = clamp(f.toward * 0.3, 8, R * 0.26);
+
+    const glint = (x, y, a, b, stops) => {
       ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(RENDER.LIGHT_ANGLE + Math.PI / 2); // long axis runs along the surface, not into it
-      ctx.scale(1, minor / major);
-      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, major);
+      ctx.translate(x, y);
+      ctx.rotate(RENDER.LIGHT_ANGLE + Math.PI / 2); // long axis runs along the surface
+      ctx.scale(1, b / a);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, a);
       for (const [stop, color] of stops) g.addColorStop(stop, color);
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(0, 0, major, 0, Math.PI * 2);
+      ctx.arc(0, 0, a, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     };
 
-    // Broad tinted sheen, then a small crisp glint on top.
-    glint(look.highlightX, look.highlightY, look.major, look.minor, [
+    glint(hx, hy, major, minor, [
       [0, tones.sheen(0.5)],
       [0.55, tones.sheen(0.16)],
       [1, tones.sheen(0)],
     ]);
-    glint(look.highlightX - dx * look.minor * 0.15, look.highlightY - dy * look.minor * 0.15, look.major * 0.42, look.minor * 0.5, [
+    glint(hx - f.dx * minor * 0.15, hy - f.dy * minor * 0.15, major * 0.42, minor * 0.5, [
       [0, tones.spec(0.9)],
       [0.6, tones.spec(0.35)],
       [1, tones.spec(0)],
