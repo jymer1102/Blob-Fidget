@@ -103,7 +103,8 @@ input:focus-visible {
   3. Controls (frosted panel + glow-on-hover, like the site's nav and buttons)
   -------------------------------------------------------------------------- */
 .color-picker,
-.tilt-btn {
+.tilt-btn,
+.lock-btn {
   position: fixed;
   z-index: 50;
   background: var(--nav-bg);
@@ -119,7 +120,8 @@ input:focus-visible {
 }
 
 .color-picker:hover,
-.tilt-btn:hover {
+.tilt-btn:hover,
+.lock-btn:hover {
   border-color: var(--border-hover);
   box-shadow: 0 0 14px var(--accent-glow);
 }
@@ -177,6 +179,39 @@ input:focus-visible {
   border-radius: 50%;
 }
 
+/* Lock-to-cursor toggle (top-right, computers only). Shares the tilt button's look. */
+.lock-btn {
+  top: max(24px, env(safe-area-inset-top));
+  right: max(24px, env(safe-area-inset-right));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.lock-btn:hover,
+.lock-btn.is-on {
+  color: var(--accent);
+}
+
+.lock-btn:hover {
+  text-shadow: 0 0 10px var(--accent-glow);
+}
+
+.lock-btn.is-on {
+  border-color: var(--border-hover);
+}
+
+.lock-btn:focus-visible {
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}
+
 /* Tilt & shake toggle (bottom-centre). Same look as the site's .playground-btn;
    the accent border/colour shows while tilt is on, like .playground-btn.primary. */
 .tilt-btn {
@@ -214,25 +249,25 @@ input:focus-visible {
 
 /* --------------------------------------------------------------------------
   4. Cursors
-  Normal arrow everywhere, pointer on buttons, precision-select only when the
-  mouse is over the blob or dragging it. The .cur files live in /cursors; each
-  variable below also carries an embedded copy of the same cursor as a backup,
-  used automatically if the file can't be loaded.
+  The precision-select cursor is used on the whole page, all the time. The only
+  exception is the colour picker, which keeps the normal arrow (and the pointer
+  hand on its swatch). The .cur files live in /cursors; each variable below also
+  carries an embedded copy of the same cursor as a backup, used automatically
+  if the file can't be loaded.
   -------------------------------------------------------------------------- */
 html,
-body {
+body,
+body * {
+  cursor: var(--cursor-precision), crosshair;
+}
+
+.color-picker,
+.color-picker * {
   cursor: var(--cursor-arrow), default;
 }
 
-button,
-[role="button"],
-input[type="color"] {
+.color-picker input[type="color"] {
   cursor: var(--cursor-pointer), pointer;
-}
-
-.blob-canvas.over-blob,
-.blob-canvas.is-dragging {
-  cursor: var(--cursor-precision), crosshair;
 }
 
 :root {
