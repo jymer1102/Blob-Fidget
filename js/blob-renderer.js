@@ -7,7 +7,7 @@
  * colour; owns no physics.
  */
 
-import { RENDER } from "./config.js";
+import { BLOB, RENDER } from "./config.js";
 import { analyzeShape, clamp, hexToRgb, rgbToHsl } from "./geometry.js";
 
 export class BlobRenderer {
@@ -61,12 +61,12 @@ export class BlobRenderer {
       glow: hsla(s, l, 0.45),
       glowSoft: (a) => hsla(s, l, a),
       lit: hsla(s * 0.95, l + (100 - l) * 0.3),
-      sheen: (a) => hsla(s * 0.8, l + (100 - l) * 0.62, a),
-      spec: (a) => hsla(s * 0.35, 97, a),
+      sheen: (a) => hsla(s, l + (100 - l) * 0.5, a),
+      spec: (a) => hsla(s * 0.6, 96, a),
       shadow: hsla(s * 1.05 + 4, l * 0.62),
       deep: hsla(s * 1.05 + 6, l * 0.34),
       deepA: (a) => hsla(s * 1.05 + 6, l * 0.3, a),
-      bounce: (a) => hsla(s, l + (100 - l) * 0.38, a),
+      bounce: (a) => hsla(100, clamp(l, 45, 62), a),
     };
   }
 
@@ -95,8 +95,8 @@ export class BlobRenderer {
       highlightX: cx + dx * toward * 0.5,
       highlightY: cy + dy * toward * 0.5,
       radius: maxDist,
-      major: Math.max(4, across * 0.55),
-      minor: Math.max(3, toward * 0.3),
+      major: clamp(across * 0.55, 8, BLOB.RADIUS * 0.7),
+      minor: clamp(toward * 0.3, 6, BLOB.RADIUS * 0.3),
     };
 
     if (!this.look) {
@@ -173,7 +173,8 @@ export class BlobRenderer {
   _drawShading(tones, points, shape, look, outline) {
     const ctx = this.ctx;
     const dpr = this.dpr;
-    const r = look.radius;
+    // Shading widths stay near the resting size, so a stretched blob isn't swamped by edge shading.
+    const r = clamp(look.radius, BLOB.RADIUS * 0.8, BLOB.RADIUS * 1.15);
     const dx = Math.cos(RENDER.LIGHT_ANGLE);
     const dy = Math.sin(RENDER.LIGHT_ANGLE);
 
@@ -208,7 +209,7 @@ export class BlobRenderer {
     // Depth: the edge darkens (in the blob's own deep colour), most on the side away from the light.
     innerShadow(tones.deepA(0.95), r * 0.5, dx * r * 0.14, dy * r * 0.14);
     // Reflected light hugging the shadow-side edge makes it read as a rounded 3D form.
-    innerShadow(tones.bounce(0.4), r * 0.09, dx * r * 0.05, dy * r * 0.05);
+    innerShadow(tones.bounce(0.55), r * 0.1, dx * r * 0.06, dy * r * 0.06);
 
     ctx.save();
     ctx.beginPath();
@@ -231,8 +232,8 @@ export class BlobRenderer {
 
     // Broad tinted sheen, then a small crisp glint on top.
     glint(look.highlightX, look.highlightY, look.major, look.minor, [
-      [0, tones.sheen(0.6)],
-      [0.55, tones.sheen(0.22)],
+      [0, tones.sheen(0.5)],
+      [0.55, tones.sheen(0.16)],
       [1, tones.sheen(0)],
     ]);
     glint(look.highlightX - dx * look.minor * 0.15, look.highlightY - dy * look.minor * 0.15, look.major * 0.42, look.minor * 0.5, [
