@@ -69,8 +69,6 @@ export const RENDER = {
   BACKGROUND: "#0a0a0c", // must match --bg in style.css
   FALLBACK_COLOR: "#4faafe",
   LIGHT_ANGLE: -Math.PI * 0.75, // where the light comes from (radians, y points down): upper left
-  FAST_EASE: 0.18, // highlight position smoothing
-  SLOW_EASE: 0.07, // highlight size smoothing
   MAX_DPR: 2,
 };
 
