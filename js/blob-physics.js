@@ -28,7 +28,7 @@ export class BlobPhysics {
     this.lastSquishAt = 0;
     this.lastThudAt = 0;
     this.lastHumAt = 0;
-    this.wallContact = { top: false, bottom: false, left: false, right: false };
+    this.wallContact = { top: false, bottom: false, left: false, right: false, obstacle: false };
 
     this._velocity = { x: 0, y: 0 }; // scratch value reused every point
   }
@@ -37,10 +37,10 @@ export class BlobPhysics {
     return this.points.length > 0;
   }
 
-  /** Put a round, motionless blob in the middle of the screen. */
-  reset(width, height) {
-    const cx = width / 2;
-    const cy = height / 2;
+  /** Put a round, motionless blob in the middle of the screen (or at `spawn`). */
+  reset(width, height, spawn = null) {
+    const cx = spawn ? spawn.x : width / 2;
+    const cy = spawn ? spawn.y : height / 2;
     this.points = [];
     for (let i = 0; i < BLOB.POINTS; i++) {
       const angle = (i / BLOB.POINTS) * Math.PI * 2;
@@ -65,9 +65,10 @@ export class BlobPhysics {
    * @param {{x:number,y:number}} world.gravity  tilt-adjusted gravity
    * @param {{x:number,y:number,held:boolean}} world.pointer
    * @param {boolean} world.shake  a phone shake happened
+   * @param {number[][]} [world.obstacles]  solid rectangles [x, y, w, h] (desktop app: other windows)
    * @param {number} world.now     performance.now()
    */
-  step({ width, height, gravity, pointer, shake, now }) {
+  step({ width, height, gravity, pointer, shake, now, obstacles = [] }) {
     const points = this.points;
     for (const p of points) {
       p.prevX = p.x;
@@ -87,8 +88,8 @@ export class BlobPhysics {
     const gy = held ? 0 : gravity.y;
 
     const walls = {
-      touching: { top: false, bottom: false, left: false, right: false },
-      impact: { top: 0, bottom: 0, left: 0, right: 0 },
+      touching: { top: false, bottom: false, left: false, right: false, obstacle: false },
+      impact: { top: 0, bottom: 0, left: 0, right: 0, obstacle: 0 },
     };
 
     for (const p of points) {
@@ -99,6 +100,7 @@ export class BlobPhysics {
       p.y += v.y + gy;
       if (hold) this._applyHoldForces(p, centre, hold);
       this._collideWithWalls(p, v, width, height, walls);
+      if (obstacles.length) this._collideWithObstacles(p, v, obstacles, walls);
     }
 
     this._playWallSounds(walls, now);
@@ -329,10 +331,54 @@ export class BlobPhysics {
     }
   }
 
+  /**
+   * Solid rectangles ([x, y, w, h]). A point that ends up inside one is pushed out
+   * through the nearest edge and bounces off it, like the screen walls above.
+   */
+  _collideWithObstacles(p, v, obstacles, walls) {
+    const gap = 2;
+    for (const o of obstacles) {
+      const left = o[0];
+      const top = o[1];
+      const right = o[0] + o[2];
+      const bottom = o[1] + o[3];
+      if (p.x <= left || p.x >= right || p.y <= top || p.y >= bottom) continue;
+
+      const toLeft = p.x - left;
+      const toRight = right - p.x;
+      const toTop = p.y - top;
+      const toBottom = bottom - p.y;
+      const nearest = Math.min(toLeft, toRight, toTop, toBottom);
+      walls.touching.obstacle = true;
+
+      if (nearest === toTop) {
+        walls.impact.obstacle = Math.max(walls.impact.obstacle, Math.abs(v.y));
+        p.y = top - gap;
+        p.oldY = p.y + Math.abs(v.y) * PHYSICS.BOUNCE;
+        p.oldX = p.x - (p.x - p.oldX) * PHYSICS.WALL_FRICTION;
+      } else if (nearest === toBottom) {
+        walls.impact.obstacle = Math.max(walls.impact.obstacle, Math.abs(v.y));
+        p.y = bottom + gap;
+        p.oldY = p.y - Math.abs(v.y) * PHYSICS.BOUNCE;
+        p.oldX = p.x - (p.x - p.oldX) * PHYSICS.WALL_FRICTION;
+      } else if (nearest === toLeft) {
+        walls.impact.obstacle = Math.max(walls.impact.obstacle, Math.abs(v.x));
+        p.x = left - gap;
+        p.oldX = p.x + Math.abs(v.x) * PHYSICS.BOUNCE;
+        p.oldY = p.y - (p.y - p.oldY) * PHYSICS.WALL_FRICTION;
+      } else {
+        walls.impact.obstacle = Math.max(walls.impact.obstacle, Math.abs(v.x));
+        p.x = right + gap;
+        p.oldX = p.x - Math.abs(v.x) * PHYSICS.BOUNCE;
+        p.oldY = p.y - (p.y - p.oldY) * PHYSICS.WALL_FRICTION;
+      }
+    }
+  }
+
   /** One thud when the blob *starts* touching a wall hard enough. */
   _playWallSounds({ touching, impact }, now) {
     let hardest = 0;
-    for (const wall of ["top", "bottom", "left", "right"]) {
+    for (const wall of ["top", "bottom", "left", "right", "obstacle"]) {
       if (touching[wall] && !this.wallContact[wall]) hardest = Math.max(hardest, impact[wall]);
       this.wallContact[wall] = touching[wall];
     }
