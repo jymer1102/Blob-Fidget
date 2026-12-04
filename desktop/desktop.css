@@ -1,0 +1,91 @@
+/* Desktop overlay: no background at all, only the blob and two corner controls.
+   Loaded after /style.css, which supplies the controls' look. */
+
+html,
+body,
+#root,
+.app {
+  background: transparent !important;
+}
+
+/* Controls fade away when you are not using them, so they never sit on top of the
+   close button of the window underneath. */
+.color-picker,
+.lock-btn {
+  transition:
+    opacity 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+
+.color-picker.is-hidden,
+.lock-btn.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Built-in colour palette (opens under the tint control). */
+.palette {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: 232px;
+  padding: 14px;
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.palette.is-open {
+  display: flex;
+}
+
+.palette .swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.palette .swatch {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+}
+
+.palette .swatch:hover {
+  border-color: #fff;
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.palette label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-2);
+}
+
+.palette label span {
+  width: 44px;
+  flex: none;
+}
+
+.palette input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.palette .swatch,
+.palette input[type="range"] {
+  cursor: var(--cursor-pointer), pointer;
+}
