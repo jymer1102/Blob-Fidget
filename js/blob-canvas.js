@@ -15,12 +15,20 @@ import { BlobRenderer } from "./blob-renderer.js";
 
 const MAX_FRAME_MS = 100; // after a hidden tab, don't try to "catch up" for ages
 
-export function createBlobCanvas({ audio, pointer, motion, color }) {
+const NO_OBSTACLES = [];
+
+/**
+ * @param {object} options
+ * @param {boolean} [options.transparent]  see-through background (desktop app)
+ * @param {{x:number,y:number}} [options.spawn]  where the blob starts (default: screen centre)
+ * @param {() => number[][]} [options.getObstacles]  solid rectangles [x, y, w, h] the blob bumps into
+ */
+export function createBlobCanvas({ audio, pointer, motion, color, transparent = false, spawn = null, getObstacles = null }) {
   const canvas = document.createElement("canvas");
   canvas.className = "blob-canvas";
 
   const physics = new BlobPhysics(audio);
-  const renderer = new BlobRenderer(canvas);
+  const renderer = new BlobRenderer(canvas, { transparent });
 
   let currentColor = color;
   let width = window.innerWidth;
@@ -28,12 +36,14 @@ export function createBlobCanvas({ audio, pointer, motion, color }) {
   let lastFrameAt = performance.now();
   let leftoverMs = 0; // time not yet consumed by a physics step
   let frameId = 0;
+  let hidden = false;
+  let lastPoints = [];
 
   function resize() {
     width = window.innerWidth;
     height = window.innerHeight;
     renderer.resize(width, height);
-    if (!physics.ready) physics.reset(width, height);
+    if (!physics.ready) physics.reset(width, height, spawn);
   }
 
   function frame(now) {
@@ -49,13 +59,16 @@ export function createBlobCanvas({ audio, pointer, motion, color }) {
         pointer,
         shake: motion.consumeShake(),
         now: performance.now(),
+        obstacles: getObstacles ? getObstacles() : NO_OBSTACLES,
       });
       leftoverMs -= STEP_MS;
     }
 
-    if (!physics.isHealthy()) physics.reset(width, height);
+    if (!physics.isHealthy()) physics.reset(width, height, spawn);
 
-    renderer.draw(physics.interpolate(leftoverMs / STEP_MS), currentColor);
+    lastPoints = physics.interpolate(leftoverMs / STEP_MS);
+    if (hidden) renderer.clear();
+    else renderer.draw(lastPoints, currentColor);
 
     frameId = requestAnimationFrame(frame);
   }
@@ -64,6 +77,25 @@ export function createBlobCanvas({ audio, pointer, motion, color }) {
     canvas,
     setColor(hex) {
       currentColor = hex;
+    },
+    /** Stop drawing the blob (it keeps simulating). */
+    setHidden(value) {
+      hidden = value;
+    },
+    /** Bounding box of the blob right now, or null. */
+    getBounds() {
+      if (!lastPoints.length) return null;
+      let x0 = Infinity;
+      let y0 = Infinity;
+      let x1 = -Infinity;
+      let y1 = -Infinity;
+      for (const p of lastPoints) {
+        if (p.x < x0) x0 = p.x;
+        if (p.y < y0) y0 = p.y;
+        if (p.x > x1) x1 = p.x;
+        if (p.y > y1) y1 = p.y;
+      }
+      return [x0, y0, x1, y1];
     },
     start() {
       resize();
