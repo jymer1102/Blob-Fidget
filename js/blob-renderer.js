@@ -18,8 +18,10 @@ const EDGE_STEPS = 24; // layers that fake a soft edge falloff
 const EDGE_ALPHA = 0.04; // strength of each layer
 
 export class BlobRenderer {
-  constructor(canvas) {
+  /** @param {{transparent?: boolean}} [options] transparent: clear to see-through instead of painting the background (desktop app) */
+  constructor(canvas, { transparent = false } = {}) {
     this.canvas = canvas;
+    this.transparent = transparent;
     this.ctx = canvas.getContext("2d");
     this.width = 0;
     this.height = 0;
@@ -35,10 +37,20 @@ export class BlobRenderer {
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   }
 
-  draw(points, colorHex) {
+  /** Wipe the canvas to the background (or to see-through). */
+  clear() {
     const { ctx, width, height } = this;
-    ctx.fillStyle = RENDER.BACKGROUND;
-    ctx.fillRect(0, 0, width, height);
+    if (this.transparent) {
+      ctx.clearRect(0, 0, width, height);
+    } else {
+      ctx.fillStyle = RENDER.BACKGROUND;
+      ctx.fillRect(0, 0, width, height);
+    }
+  }
+
+  draw(points, colorHex) {
+    const { ctx } = this;
+    this.clear();
     if (points.length < 3 || !points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))) return;
 
     const frame = this._measure(points);
