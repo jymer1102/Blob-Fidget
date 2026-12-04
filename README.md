@@ -19,10 +19,20 @@ Works the same in any terminal: Command Prompt, PowerShell, Windows Terminal, Te
 
 **You need [Node.js](https://nodejs.org) 18 or newer** (it comes with `npm`). Check with `node --version`.
 
+> **Newer npm versions (12 and up) block install scripts by default.** Blob Fidget uses Electron, which downloads itself in an install script, so you must allow it with `--allow-scripts=electron` (shown in the commands below). Older npm versions don't need it; they may print a harmless "unknown config" warning.
+
 ### Option 1: install it as a command (recommended)
 
+Allow Electron's install step once (this remembers it for your user account):
+
 ```sh
-npm install -g github:YOUR-USERNAME/Blob-Fidget
+npm config set allow-scripts=electron --location=user
+```
+
+Then install:
+
+```sh
+npm install -g github:jymer1102/Blob-Fidget --allow-scripts=electron
 ```
 
 Then, from any terminal, any folder:
@@ -36,15 +46,15 @@ The blob appears on your screen and your terminal is free again.
 ### Option 2: run it from a downloaded copy
 
 ```sh
-git clone https://github.com/YOUR-USERNAME/Blob-Fidget.git
+git clone https://github.com/jymer1102/Blob-Fidget.git
 cd Blob-Fidget
-npm install
+npm install --allow-scripts=electron
 npm start
 ```
 
-(No git? Download the ZIP from GitHub, unzip it, open a terminal in that folder, and run `npm install` then `npm start`.)
+(No git? Download the ZIP from GitHub, unzip it, open a terminal in that folder, and run the last two commands.)
 
-To get the `blob-fidget` command from this copy too, run `npm install -g .` inside the folder.
+To get the `blob-fidget` command from this copy too, run `npm install -g . --allow-scripts=electron` inside the folder.
 
 ### Quit, update, uninstall
 
@@ -53,6 +63,32 @@ To get the `blob-fidget` command from this copy too, run `npm install -g .` insi
 | Quit | `blob-fidget stop` — or right-click the blob / use the tray icon and pick **Quit** — or press `Ctrl+Alt+Q` (`Cmd+Option+Q` on a Mac) |
 | Update | run the install command again |
 | Uninstall | `npm uninstall -g blob-fidget` |
+
+### Windows: if Electron is missing
+
+On school and work computers, Electron can download but fail to unpack, silently. You'll see Blob Fidget say Electron didn't finish installing, or `electron.exe` / `path.txt` will be missing from the install folder.
+
+**You usually don't have to do anything:** the next time you run `blob-fidget`, it looks for Electron's download in `%LOCALAPPDATA%\electron\Cache` and unpacks it for you. If that doesn't happen, do the same by hand in PowerShell:
+
+```powershell
+$electronDir = Join-Path (npm root -g) "blob-fidget\node_modules\electron"
+$version = (Get-Content "$electronDir\package.json" | ConvertFrom-Json).version
+$arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "x64" }
+$zip = Get-ChildItem "$env:LOCALAPPDATA\electron\Cache" -Recurse -Filter "electron-v$version-win32-$arch.zip" | Select-Object -First 1
+
+if ($zip -and !(Test-Path "$electronDir\dist\electron.exe")) {
+    Expand-Archive -Path $zip.FullName -DestinationPath "$electronDir\dist" -Force
+    Set-Content -Path "$electronDir\path.txt" -Value "electron.exe" -NoNewline
+}
+```
+
+If no zip is found, Electron's download didn't finish either. Run its installer directly (this ignores npm's script blocking) and then try the snippet above again:
+
+```powershell
+node "$electronDir\install.js"
+```
+
+If `npm root -g` isn't where you installed Blob Fidget (for example you used Option 2), point `$electronDir` at that folder's `node_modules\electron` instead.
 
 ## Using the desktop blob
 
@@ -92,9 +128,9 @@ Other options: `blob-fidget --attached` keeps it running in the terminal (Ctrl+C
 
 ### If something does not work
 
+- *Electron did not finish installing* — see [Windows: if Electron is missing](#windows-if-electron-is-missing), or reinstall with `--allow-scripts=electron`.
 - *`blob-fidget: command not found`* — npm's global folder is not on your `PATH`. Run `npm prefix -g` and add its `bin` folder (on Windows, the folder itself) to your `PATH`, or use Option 2.
 - *Nothing appears on Linux* — run `blob-fidget --attached` to see the error. A compositor is required for the see-through background.
-- *Terminal prints "Electron is not installed"* — run `npm install` in the Blob Fidget folder.
 
 ## For developers
 
