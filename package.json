@@ -1,0 +1,28 @@
+{
+  "name": "blob-fidget",
+  "version": "1.0.0",
+  "description": "A squishy physics blob. Runs in the browser, or as a desktop overlay that lives on your screen.",
+  "main": "desktop/main.js",
+  "bin": {
+    "blob-fidget": "bin/blob-fidget.js"
+  },
+  "files": [
+    "bin",
+    "desktop",
+    "js",
+    "icons",
+    "cursor",
+    "style.css"
+  ],
+  "scripts": {
+    "start": "electron . --background",
+    "start:foreground": "electron . --foreground"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "electron": "^33.0.0"
+  },
+  "license": "MIT"
+}
