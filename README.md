@@ -2,7 +2,7 @@
 
   # Blob Fidget
 
-![README Banner](icons/blob_fidget_icon.png)
+![README Banner](/icons/blob_fidget_icon.png)
 
 An incredibly satisfying visual blob. Drag, stretch, and interact with a physics-based colorful blob.
 
