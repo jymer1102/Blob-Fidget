@@ -22,8 +22,10 @@ const NO_OBSTACLES = [];
  * @param {boolean} [options.transparent]  see-through background (desktop app)
  * @param {{x:number,y:number}} [options.spawn]  where the blob starts (default: screen centre)
  * @param {() => number[][]} [options.getObstacles]  solid rectangles [x, y, w, h] the blob bumps into
+ * @param {() => number} [options.getBottomInset]  height of a strip along the bottom that the blob keeps clear of
+ *        (the website uses it for the legal links); read again whenever the window is resized
  */
-export function createBlobCanvas({ audio, pointer, motion, color, transparent = false, spawn = null, getObstacles = null }) {
+export function createBlobCanvas({ audio, pointer, motion, color, transparent = false, spawn = null, getObstacles = null, getBottomInset = null }) {
   const canvas = document.createElement("canvas");
   canvas.className = "blob-canvas";
 
@@ -32,7 +34,8 @@ export function createBlobCanvas({ audio, pointer, motion, color, transparent = 
 
   let currentColor = color;
   let width = window.innerWidth;
-  let height = window.innerHeight;
+  let height = window.innerHeight; // the part of the screen the blob lives in
+  let bottomInset = 0;
   let lastFrameAt = performance.now();
   let leftoverMs = 0; // time not yet consumed by a physics step
   let frameId = 0;
@@ -41,8 +44,9 @@ export function createBlobCanvas({ audio, pointer, motion, color, transparent = 
 
   function resize() {
     width = window.innerWidth;
-    height = window.innerHeight;
-    renderer.resize(width, height);
+    bottomInset = getBottomInset ? Math.max(0, getBottomInset()) : 0;
+    height = window.innerHeight - bottomInset;
+    renderer.resize(width, window.innerHeight);
     if (!physics.ready) physics.reset(width, height, spawn);
   }
 
