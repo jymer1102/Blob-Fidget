@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+/* Show the saved blob colour from the very first paint (only if the visitor allowed saved settings). */
+(function () {
+  try {
+    var c = JSON.parse(localStorage.getItem("blob-fidget:consent") || "null");
+    var h = localStorage.getItem("blob-fidget:color");
+    if (c && c.preferences === true && Date.now() - c.at < 31536e6 && /^#[0-9a-f]{6}$/i.test(h)) {
+      document.documentElement.style.setProperty("--accent", h);
+    }
+  } catch (e) {}
+})();
+</script>
+    <title>Terms of Use | Blob Fidget</title>
+    <meta name="description" content="The terms for using Blob Fidget, the squishy physics blob toy: the website, the desktop version, acceptable use, safety, warranty and liability." />
+    <link rel="canonical" href="https://blob-fidget.jymer1102.com/terms/" />
+    <link rel="alternate" hreflang="en" href="https://blob-fidget.jymer1102.com/terms/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="jymer1102" />
+    <meta name="application-name" content="Blob Fidget" />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Blob Fidget" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Terms of Use | Blob Fidget" />
+    <meta property="og:description" content="The terms for using Blob Fidget, the squishy physics blob toy: the website, the desktop version, acceptable use, safety, warranty and liability." />
+    <meta property="og:url" content="https://blob-fidget.jymer1102.com/terms/" />
+    <meta property="og:image" content="https://blob-fidget.jymer1102.com/icons/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="A glossy blue blob" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Terms of Use | Blob Fidget" />
+    <meta name="twitter:description" content="The terms for using Blob Fidget, the squishy physics blob toy: the website, the desktop version, acceptable use, safety, warranty and liability." />
+    <meta name="twitter:image" content="https://blob-fidget.jymer1102.com/icons/og-image.png" />
+    <meta name="twitter:image:alt" content="A glossy blue blob" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="/css/legal.css" />
+    <link rel="stylesheet" href="/css/consent.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Terms of Use | Blob Fidget",
+  "url": "https://blob-fidget.jymer1102.com/terms/",
+  "description": "The terms for using Blob Fidget, the squishy physics blob toy: the website, the desktop version, acceptable use, safety, warranty and liability.",
+  "inLanguage": "en",
+  "dateModified": "2026-12-16",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Blob Fidget",
+    "url": "https://blob-fidget.jymer1102.com/"
+  },
+  "breadcrumb": {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Blob Fidget",
+        "item": "https://blob-fidget.jymer1102.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Terms of Use",
+        "item": "https://blob-fidget.jymer1102.com/terms/"
+      }
+    ]
+  }
+}
+    </script>
+    <script type="module" src="/js/site.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>Blob Fidget</a>
+      <nav class="site-nav" aria-label="Legal pages"><a href="/terms/" aria-current="page">Terms</a><a href="/privacy/">Privacy</a><a href="/cookies/">Cookies</a></nav>
+    </header>
+    <main id="content">
+      <article class="doc">
+        <p class="doc-meta">Last updated <time datetime="2026-12-16">December 16, 2026</time></p>
+        <h1>Terms of Use</h1>
+        <p class="lede">These terms cover your use of Blob Fidget: the website at blob-fidget.jymer1102.com and the optional desktop version. We've kept the language plain.</p>
+        <div class="summary"><h2>The short version</h2>
+<ul>
+<li>Blob Fidget is a free toy. Use it, enjoy it, link to it.</li>
+<li>Don't misuse it, overload it or break the law with it.</li>
+<li>It's provided as is, with no promises that it will always work.</li>
+<li>Be sensible with the phone shake and the desktop overlay (see sections 5 and 6).</li>
+</ul></div>
+        
+        <nav aria-label="On this page"><ul class="toc"><li><a href="#agreement">1. Agreement</a></li><li><a href="#what-it-is">2. What Blob Fidget is</a></li><li><a href="#who-can-use">3. Who can use it</a></li><li><a href="#acceptable-use">4. Acceptable use</a></li><li><a href="#desktop">5. The desktop version</a></li><li><a href="#safety">6. Motion, sound and safety</a></li><li><a href="#ownership">7. Ownership and the source code</a></li><li><a href="#third-parties">8. Third-party services and links</a></li><li><a href="#availability">9. Availability and changes to Blob Fidget</a></li><li><a href="#warranty">10. No warranty</a></li><li><a href="#liability">11. Limitation of liability</a></li><li><a href="#law">12. Governing law</a></li><li><a href="#changes">13. Changes and the fine print</a></li><li><a href="#contact">14. Contact</a></li></ul></nav>
+        <section id="agreement"><h2>1. Agreement</h2><p>Blob Fidget is run by <strong>jymer1102</strong> (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;the operator&rdquo;). By opening the website, installing the desktop version or otherwise using Blob Fidget, you agree to these Terms of Use and to our <a href="/privacy/">Privacy Policy</a> and <a href="/cookies/">Cookie Policy</a>. If you don't agree, please don't use it.</p></section><section id="what-it-is"><h2>2. What Blob Fidget is</h2><p>Blob Fidget is a free interactive toy: a squishy, physics-based blob you can drag, stretch, shake and recolor. It comes in two forms:</p>
+<ul>
+<li><strong>The website</strong>, which runs entirely in your browser.</li>
+<li><strong>The desktop version</strong>, an optional download that shows the blob on top of your screen.</li>
+</ul>
+<p>There are no accounts and nothing to buy.</p></section><section id="who-can-use"><h2>3. Who can use it</h2><p>Anyone can use Blob Fidget. If you're under the age of majority where you live, please ask a parent or guardian before installing the desktop version or letting the site use your device's motion sensors.</p></section><section id="acceptable-use"><h2>4. Acceptable use</h2><p>You agree not to:</p>
+<ul>
+<li>break the law using Blob Fidget;</li>
+<li>disrupt, overload or probe the website, or send automated traffic that degrades it for others;</li>
+<li>try to get around security measures of the website or of the services that host it;</li>
+<li>use Blob Fidget to spread malware or to harm other people's devices or data;</li>
+<li>present the Blob Fidget name or artwork as your own, or suggest we endorse something we don't.</li>
+</ul>
+<p>Linking to the site is always welcome.</p></section><section id="desktop"><h2>5. The desktop version</h2><p>The desktop version is free software that you install and run on your own computer, at your own risk. It draws a see-through window over your screen. In its default <em>background</em> mode it reads the position and size of other windows on your computer so the blob can bump into them. That information is used on your computer only and is not sent anywhere.</p>
+<p>Installing it uses third-party tools (Node.js, npm and Electron) that have their own terms. Some programs treat on-screen overlays as cheating or interference, for example online games with anti-cheat systems and exam or proctoring software. You are responsible for making sure you're allowed to run an overlay alongside other software, and for quitting Blob Fidget when you aren't. Quit it from the right-click or tray menu, with the <code>blob-fidget stop</code> command, or with <code>Ctrl+Alt+Q</code> (<code>Cmd+Option+Q</code> on a Mac).</p></section><section id="safety"><h2>6. Motion, sound and safety</h2><p>Blob Fidget uses moving visuals and sound. If motion bothers you, stop using it.</p>
+<p>The <strong>Tilt &amp; Shake</strong> feature uses your phone's motion sensors. Don't use it while driving, walking near traffic or anywhere you need your full attention, and don't shake your device so hard that you could drop it, damage it or hurt someone. Turn the volume down before you start if you're somewhere quiet.</p></section><section id="ownership"><h2>7. Ownership and the source code</h2><p>The source code is published on <a href="https://github.com/jymer1102/Blob-Fidget" rel="noopener noreferrer" target="_blank">GitHub</a> and is declared under the MIT License in the project's <code>package.json</code>. Your rights to use, copy and change that code come from that license.</p>
+<p>The Blob Fidget name, logo and icon artwork are not part of that grant unless the repository says otherwise. If you send us feedback, bug reports or ideas, we may use them freely and without obligation to you.</p></section><section id="third-parties"><h2>8. Third-party services and links</h2><p>The website is delivered with the help of other companies (the domain registrar, Cloudflare, GitHub Pages and Google Fonts; see the <a href="/privacy/#services">Privacy Policy</a>). Their own terms and policies apply to their services, and we aren't responsible for them. Links to other websites are provided for convenience and we don't control what's on them.</p></section><section id="availability"><h2>9. Availability and changes to Blob Fidget</h2><p>Blob Fidget is free and maintained when we have time. We may change, suspend or stop any part of it at any time, and it may be unavailable because of maintenance or problems outside our control, such as a hosting outage. We have no duty to keep it running or to provide support.</p></section><section id="warranty"><h2>10. No warranty</h2><p>Blob Fidget is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo;. To the fullest extent the law allows, we disclaim all warranties, express or implied, including warranties of merchantability, fitness for a particular purpose and non-infringement. We don't promise that it will be error-free, uninterrupted, or compatible with your device, browser or other software.</p></section><section id="liability"><h2>11. Limitation of liability</h2><p>To the fullest extent the law allows, we are not liable for any indirect, incidental, special, consequential or punitive damages, or for loss of data, profits, or use, or for problems with your device or other software, arising from your use of Blob Fidget. Our total liability for any claim relating to Blob Fidget is limited to US$50.</p>
+<p>Some places don't allow certain exclusions or limits, so parts of this section may not apply to you. Nothing here limits rights you have under consumer protection laws that can't be waived.</p></section><section id="law"><h2>12. Governing law</h2><p>These terms are governed by the laws of the United States and of the U.S. state where the operator is based, without regard to conflict-of-law rules. Any dispute will be handled in the courts of that state, except where your local law gives you the right to bring a claim in your own country.</p></section><section id="changes"><h2>13. Changes and the fine print</h2><p>We may update these terms. The &ldquo;Last updated&rdquo; date at the top shows when they last changed, and continuing to use Blob Fidget after a change means you accept the new version. If a part of these terms can't be enforced, the rest still applies. These terms, together with the Privacy Policy and Cookie Policy, are the whole agreement between you and us about Blob Fidget.</p></section><section id="contact"><h2>14. Contact</h2><p>Questions or problems? Open an issue on <a href="https://github.com/jymer1102/Blob-Fidget/issues" rel="noopener noreferrer" target="_blank">GitHub</a>, or find the operator through <a href="https://jymer1102.com" rel="noopener noreferrer" target="_blank">jymer1102.com</a>. Please don't post private information in a public issue.</p></section>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>&copy; 2026 jymer1102</p>
+      <nav aria-label="Footer">
+        <a href="/">Back to the blob</a>
+        <a href="/terms/">Terms</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/cookies/">Cookies</a>
+        <button type="button" data-cookie-settings>Cookie settings</button>
+      </nav>
+    </footer>
+  </body>
+</html>
