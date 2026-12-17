@@ -13,7 +13,8 @@ const HUE_SPEED = 1.2; // degrees per frame
 /**
  * @param {object} options
  * @param {string} options.color              starting colour, "#rrggbb"
- * @param {(hex: string) => void} options.onChange  called whenever the colour changes
+ * @param {(hex: string, info: {rainbow: boolean}) => void} options.onChange  called whenever the colour changes
+ *        (info.rainbow is true while the easter-egg rainbow is cycling, so callers can skip saving)
  */
 export function createColorPicker({ color, onChange }) {
   const element = document.createElement("div");
@@ -43,7 +44,7 @@ export function createColorPicker({ color, onChange }) {
       label.style.color = hex;
       label.style.textShadow = `0 0 8px ${hex}`;
     }
-    onChange(hex);
+    onChange(hex, { rainbow });
   }
 
   function startRainbow() {
