@@ -2,21 +2,22 @@
  * One colour for everything: whatever colour the blob is also becomes
  *   - the accent colour of the page  (--accent, plus --accent-text / --accent-contrast helpers)
  *   - the cursor colour              (--cursor-arrow / --cursor-pointer / --cursor-precision)
- *   - the favicon                    (a tiny copy of the blob, drawn by the blob's own renderer)
+ *   - the favicon                    (the Blob Fidget icon artwork, recoloured pixel by pixel)
  *
  * applyAccent() is cheap to call every frame (the rainbow does): the page colour changes at once,
  * the cursor and favicon are redrawn at most every SLOW_MS.
  */
 
-import { BlobRenderer } from "./blob-renderer.js";
-import { BLOB } from "./config.js";
 import { CURSOR_ART } from "./cursor-art.js";
 import { hexToRgb, hslToHex, relativeLuminance, rgbToHsl } from "./geometry.js";
 
 const SLOW_MS = 200;
 const MIN_TEXT_LIGHTNESS = 45; // % - darker blobs get a lifted colour for text and cursors so they stay visible on the dark page
 const FAVICON_SIZE = 64;
-const FAVICON_SOURCE = 200; // drawn at the blob's real size, then scaled down so the shading keeps its proportions
+const FAVICON_ART = "/icons/blob_fidget_icon.png"; // the icon as designed (blue)
+// The colour the artwork was painted in (HSL: hue in degrees, lightness 0-1). Recolouring moves it from here to the target.
+const ART_HUE = 208;
+const ART_LIGHTNESS = 0.65;
 
 let wanted = null; // last colour asked for
 let wantsFavicon = true;
@@ -104,38 +105,108 @@ async function updateCursors(hex) {
 
 /* ---------- favicon ---------- */
 
-let faviconRenderer = null;
-let faviconSource = null;
+let faviconBase = null; // the artwork, cropped tight and scaled to FAVICON_SIZE: ImageData
+let faviconLoading = null;
 let faviconOut = null;
 let faviconLink = null;
 
-function circlePoints(cx, cy, radius, count) {
-  return Array.from({ length: count }, (_, i) => {
-    const angle = (i / count) * Math.PI * 2;
-    return { x: cx + Math.cos(angle) * radius, y: cy + Math.sin(angle) * radius };
-  });
+function loadFaviconArt() {
+  faviconLoading ??= (async () => {
+    const image = new Image();
+    image.src = FAVICON_ART;
+    await image.decode();
+
+    // Find where the artwork actually is inside its transparent padding, so the tab icon is as big as it can be.
+    const full = document.createElement("canvas");
+    full.width = image.width;
+    full.height = image.height;
+    const fullCtx = full.getContext("2d", { willReadFrequently: true });
+    fullCtx.drawImage(image, 0, 0);
+    const { data } = fullCtx.getImageData(0, 0, full.width, full.height);
+    let minX = full.width, minY = full.height, maxX = -1, maxY = -1;
+    for (let y = 0; y < full.height; y++) {
+      for (let x = 0; x < full.width; x++) {
+        if (data[(y * full.width + x) * 4 + 3] > 8) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0) throw new Error("empty icon");
+
+    const side = Math.max(maxX - minX + 1, maxY - minY + 1) * 1.06; // a hair of margin
+    const cx = (minX + maxX + 1) / 2;
+    const cy = (minY + maxY + 1) / 2;
+    faviconOut = document.createElement("canvas");
+    faviconOut.width = FAVICON_SIZE;
+    faviconOut.height = FAVICON_SIZE;
+    const ctx = faviconOut.getContext("2d", { willReadFrequently: true });
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(image, cx - side / 2, cy - side / 2, side, side, 0, 0, FAVICON_SIZE, FAVICON_SIZE);
+    faviconBase = ctx.getImageData(0, 0, FAVICON_SIZE, FAVICON_SIZE);
+  })();
+  return faviconLoading;
 }
 
-function updateFavicon(hex) {
+/** r,g,b 0-255 -> [h 0-360, s 0-1, l 0-1] */
+function toHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d === 0) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h;
+  if (max === r) h = ((g - b) / d) % 6;
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, s, l];
+}
+
+function toRgb(h, s, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  let r = 0, g = 0, b = 0;
+  if (h < 60) [r, g, b] = [c, x, 0];
+  else if (h < 120) [r, g, b] = [x, c, 0];
+  else if (h < 180) [r, g, b] = [0, c, x];
+  else if (h < 240) [r, g, b] = [0, x, c];
+  else if (h < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
+}
+
+/**
+ * Moves every pixel of the artwork from its original blue to the target colour: hue follows the target
+ * (keeping the artwork's little hue shifts), saturation scales with the target's, and lightness is stretched
+ * so the artwork's base tone lands on the target's lightness while black stays black and the white glint stays white.
+ */
+function recolor(base, hex) {
+  const { r: tr, g: tg, b: tb } = hexToRgb(hex);
+  const [th, ts, tl] = toHsl(tr, tg, tb);
+  const out = new ImageData(new Uint8ClampedArray(base.data), base.width, base.height);
+  const px = out.data;
+  for (let i = 0; i < px.length; i += 4) {
+    if (px[i + 3] === 0) continue;
+    const [h, s, l] = toHsl(px[i], px[i + 1], px[i + 2]);
+    const hue = (th + (h - ART_HUE) + 360) % 360;
+    const sat = Math.min(1, s * ts);
+    const light = l <= ART_LIGHTNESS ? tl * (l / ART_LIGHTNESS) : tl + (1 - tl) * ((l - ART_LIGHTNESS) / (1 - ART_LIGHTNESS));
+    const [r, g, b] = toRgb(hue, sat, Math.min(1, Math.max(0, light)));
+    px[i] = r;
+    px[i + 1] = g;
+    px[i + 2] = b; // alpha untouched: it is the blob's outline
+  }
+  return out;
+}
+
+async function updateFavicon(hex) {
   try {
-    if (!faviconRenderer) {
-      faviconSource = document.createElement("canvas");
-      faviconRenderer = new BlobRenderer(faviconSource, { transparent: true });
-      faviconRenderer.resize(FAVICON_SOURCE, FAVICON_SOURCE);
-      faviconOut = document.createElement("canvas");
-      faviconOut.width = FAVICON_SIZE;
-      faviconOut.height = FAVICON_SIZE;
-    }
-    faviconRenderer.draw(circlePoints(FAVICON_SOURCE / 2, FAVICON_SOURCE / 2, BLOB.RADIUS, BLOB.POINTS), hex, { glow: false });
-
-    const ctx = faviconOut.getContext("2d");
-    ctx.clearRect(0, 0, FAVICON_SIZE, FAVICON_SIZE);
-    ctx.imageSmoothingQuality = "high";
-    const crop = BLOB.RADIUS * 2 + 4; // the blob plus a hair of margin
-    const from = (FAVICON_SOURCE - crop) / 2;
-    const scale = faviconSource.width / FAVICON_SOURCE;
-    ctx.drawImage(faviconSource, from * scale, from * scale, crop * scale, crop * scale, 0, 0, FAVICON_SIZE, FAVICON_SIZE);
-
+    if (!faviconBase) await loadFaviconArt();
+    faviconOut.getContext("2d").putImageData(recolor(faviconBase, hex), 0, 0);
     if (!faviconLink) {
       for (const old of document.querySelectorAll('link[rel~="icon"]')) old.remove();
       faviconLink = document.createElement("link");
