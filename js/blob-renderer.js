@@ -48,7 +48,8 @@ export class BlobRenderer {
     }
   }
 
-  draw(points, colorHex) {
+  /** @param {{glow?: boolean}} [options] glow: false skips the soft halo (used for the favicon) */
+  draw(points, colorHex, { glow = true } = {}) {
     const { ctx } = this;
     this.clear();
     if (points.length < 3 || !points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))) return;
@@ -57,7 +58,7 @@ export class BlobRenderer {
     const tones = this._tones(colorHex);
     const outline = () => this._traceOutline(points);
 
-    this._drawGlow(tones, outline);
+    if (glow) this._drawGlow(tones, outline);
     this._drawBody(tones, frame, outline);
     this._drawShading(tones, frame, outline);
   }
