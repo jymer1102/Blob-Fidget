@@ -4,14 +4,20 @@
   ========================================================================== */
 
 /* ==========================================================================
-  ACCENT COLOUR — change this one line to recolour everything blue:
-  hover borders, glows, hover text, focus rings, "tilt on" button state,
-  and the blob's default tint.
-  Use a 6-digit hex (e.g. #4faafe). Everything below is derived from it.
-  (The favicon is a picture, so it is separate. It is also the image used for link previews.)
+  ACCENT COLOUR
+  The accent is whatever colour the blob is. js/theme.js sets --accent on <html>
+  every time the blob's colour changes, and recolours the cursor and the favicon
+  to match. The value below is only the starting colour (the blob's default tint,
+  and what shows before the script runs). Use a 6-digit hex (e.g. #4faafe).
+
+    --accent           the blob's exact colour (borders, glows, fills)
+    --accent-text      same colour, lifted if it is too dark to read on the dark page
+    --accent-contrast  text colour to put ON the accent (dark or white)
   ========================================================================== */
 :root {
   --accent: #4faafe;
+  --accent-text: var(--accent);
+  --accent-contrast: #0a0a0c;
 }
 
 /* --------------------------------------------------------------------------
@@ -36,6 +42,8 @@
   --ease: cubic-bezier(0.22, 0.8, 0.28, 1);
 
   --nav-bg: rgba(10, 10, 12, 0.72);
+
+  color-scheme: dark;
 }
 
 /* --------------------------------------------------------------------------
@@ -69,10 +77,28 @@ body {
 }
 
 button:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--accent);
+input:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent-text);
   outline-offset: 4px;
   border-radius: 4px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -141,7 +167,7 @@ input:focus-visible {
 }
 
 .color-picker:hover span {
-  color: var(--accent);
+  color: var(--accent-text);
   text-shadow: 0 0 10px var(--accent-glow);
 }
 
@@ -196,7 +222,7 @@ input:focus-visible {
 
 .lock-btn:hover,
 .lock-btn.is-on {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .lock-btn:hover {
@@ -215,7 +241,7 @@ input:focus-visible {
 /* Tilt & shake toggle (bottom-centre). Same look as the site's .playground-btn;
    the accent border/colour shows while tilt is on, like .playground-btn.primary. */
 .tilt-btn {
-  bottom: max(24px, env(safe-area-inset-bottom));
+  bottom: calc(max(10px, env(safe-area-inset-bottom)) + 34px); /* sits above the legal links */
   left: 50%;
   transform: translateX(-50%);
   display: inline-flex;
@@ -231,7 +257,7 @@ input:focus-visible {
 
 .tilt-btn:hover,
 .tilt-btn.is-on {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .tilt-btn:hover {
@@ -247,13 +273,72 @@ input:focus-visible {
   border-radius: var(--radius-md);
 }
 
+.no-js {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.no-js a {
+  color: var(--accent-text);
+}
+
+/* Legal links (bottom-centre, small). Plain HTML in index.html so they work without scripts. */
+.legal-links {
+  position: fixed;
+  z-index: 50;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 8px var(--bg), 0 0 2px var(--bg);
+}
+
+.legal-links a,
+.legal-links button {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: none;
+  transition: color 0.25s var(--ease);
+}
+
+.legal-links a:hover,
+.legal-links button:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-links a,
+.legal-links button {
+  cursor: var(--cursor-pointer), pointer;
+}
+
 /* --------------------------------------------------------------------------
   4. Cursors
   The precision-select cursor is used on the whole page, all the time. The only
   exception is the colour picker, which keeps the normal arrow (and the pointer
-  hand on its swatch). The .cur files live in /cursors; each variable below also
-  carries an embedded copy of the same cursor as a backup, used automatically
-  if the file can't be loaded.
+  hand on its swatch). These are the starting (blue) cursors. As soon as the page
+  runs, js/theme.js replaces the three --cursor-* variables with copies painted in
+  the blob's colour. The .cur files live in /cursor; each variable below also carries
+  an embedded copy of the same cursor as a backup, used automatically if the file
+  can't be loaded.
   -------------------------------------------------------------------------- */
 html,
 body,
@@ -271,7 +356,7 @@ body * {
 }
 
 :root {
-  --cursor-arrow: url("/cursors/arrow.cur") 4 4, url("data:image/x-icon;base64,AAACAAEAICAAAAQABABjAQAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAgAAAAIAgGAAAAc3p69AAAASpJREFUeJxjGAWDFgSs/v/Af9W//4GrflvS1WKQpfhw6Kr/ogPqABS8+n85VS33W/EnFGY4ivjqvysJOSZg9d/FFDvAf8XfdGwOQHHMyr9thEPn/26Ko8Bv5X87ItV/IOSgwHX/xchKA2Q4/jjeaFr17xRNHYBizur/E3E5BK/GgJV/wpBSuRUljkA45t9LkjxGrVDAY+7bgXXAyr8L8av8/5+Rmg4gKQ1QMxSAxTYPuuV+q/9HEOuA3+Rnx7+NJKd+vIXSqv8elNQl3lv+C5JsOanRAFTzCMPylf+ekmUxUv59T4IDkC3/R5HFOAw+RO9sS7ThA+oAmlqObgmwNns1oA5AtwTI/0Nzy6EWPcfhANr7HpdldLUcVwlHVwdACyZ4/UB3y0cBrQAA+BVcDXXq9RcAAAAASUVORK5CYII=") 4 4;
-  --cursor-pointer: url("/cursors/pointer.cur") 13 2, url("data:image/x-icon;base64,AAACAAEAICAAAA0AAgAwAQAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAgAAAAIAgGAAAAc3p69AAAAPdJREFUeJxjGAWkAIf9/1n8V/37D8OBq/7b0NUByJbD8IBY7jD/PwfdHYFu4agDBpUDEPh/9QA7gIahgd8Bf5dic0xDw38muqUBXCGC5Mguoi0LWPU/AajpLbkO8Fv1X4XsKMKi6QWpDiA7jQAV/MOh8SW5DghY/T8XmU+1lA4MZm9kA5Hkf6LwV//PItsBlFRAZDmAWEcQ54D/87GZQZYDqFH0kqQXnyPIsZxqDqAEkGwetR1BslnA/FsMd8Sa/4UUWn6ULM9QKxQoMocajhg0DiBXP0WOoEo0DrgDiGtwEMSfKXJA6Kr/bJQ4gCLLqREKVHEALQAAEPpR8fdxYncAAAAASUVORK5CYII=") 13 2;
-  --cursor-precision: url("/cursors/precision-select.cur") 16 16, url("data:image/x-icon;base64,AAACAAEAICAAABAAEAAZAgAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAgAAAAIAgGAAAAc3p69AAAAeBJREFUeNrtl7tuE1EQhr85Z30RsaFDwW9AAQUVhSWLkkssNwvyUyDxAuQJeAaqWHgbpADKA1CkCh2PAPQxki97ZijsjUHaOGbtOLLkkbbZs2fnP/8/M2cGtttMps+N+P7LsRUHERUGIGJx3zxAIhKK/sYVOrmZtI+sMRH9NnGctY+skb2/dgCtQzwi5jzNct09KNd46HxoImKtQ/zmJADSMbpqKK0EQIpIuHIMrNl2AG4cgOTleZxcDuz8J1H9HmkKsavSA9Bh6Eb4JFu7bG8So4jY4iwQsQQWVbYA0OnZ4AJzsEHSlcDifVekoZnMyut+qPJYR/ksaMDj0tTQpoXpJ+bdk3Z/UkKjyPl8EK6C+iGnyUv5lfmaSzAroa33VO7c0rPKbXc/jHIFmuNV0MmUTVcSZFE0GfgKjM/5Pqrx6OQp44ztf7bd3UMFFLmeaDNU6wMsPwhntDzr2351CQkE1/Ql9wYgTPSdoV+vkmA45PRLrgQFrNOzF36PY4DwOz342C19Ws9dsHwa1i5o9FKL++Y3koattyYnryV0PpjOMaPJKwnZ2q4U7wBsrCMyVm/JCjNggkRlXFTG8f+96ILreMmB5HlCo+Q4NiBVDj7H/MjSeMPT0ZaPZls8nK7J/gDXmdiuzJN1bAAAAABJRU5ErkJggg==") 16 16;
+  --cursor-arrow: url("/cursor/arrow.cur") 4 4, url("data:image/x-icon;base64,AAACAAEAICAAAAQABABjAQAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAgAAAAIAgGAAAAc3p69AAAASpJREFUeJxjGAWDFgSs/v/Af9W//4GrflvS1WKQpfhw6Kr/ogPqABS8+n85VS33W/EnFGY4ivjqvysJOSZg9d/FFDvAf8XfdGwOQHHMyr9thEPn/26Ko8Bv5X87ItV/IOSgwHX/xchKA2Q4/jjeaFr17xRNHYBizur/E3E5BK/GgJV/wpBSuRUljkA45t9LkjxGrVDAY+7bgXXAyr8L8av8/5+Rmg4gKQ1QMxSAxTYPuuV+q/9HEOuA3+Rnx7+NJKd+vIXSqv8elNQl3lv+C5JsOanRAFTzCMPylf+ekmUxUv59T4IDkC3/R5HFOAw+RO9sS7ThA+oAmlqObgmwNns1oA5AtwTI/0Nzy6EWPcfhANr7HpdldLUcVwlHVwdACyZ4/UB3y0cBrQAA+BVcDXXq9RcAAAAASUVORK5CYII=") 4 4;
+  --cursor-pointer: url("/cursor/pointer.cur") 13 2, url("data:image/x-icon;base64,AAACAAEAICAAAA0AAgAwAQAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAgAAAAIAgGAAAAc3p69AAAAPdJREFUeJxjGAWkAIf9/1n8V/37D8OBq/7b0NUByJbD8IBY7jD/PwfdHYFu4agDBpUDEPh/9QA7gIahgd8Bf5dic0xDw38muqUBXCGC5Mguoi0LWPU/AajpLbkO8Fv1X4XsKMKi6QWpDiA7jQAV/MOh8SW5DghY/T8XmU+1lA4MZm9kA5Hkf6LwV//PItsBlFRAZDmAWEcQ54D/87GZQZYDqFH0kqQXnyPIsZxqDqAEkGwetR1BslnA/FsMd8Sa/4UUWn6ULM9QKxQoMocajhg0DiBXP0WOoEo0DrgDiGtwEMSfKXJA6Kr/bJQ4gCLLqREKVHEALQAAEPpR8fdxYncAAAAASUVORK5CYII=") 13 2;
+  --cursor-precision: url("/cursor/precision-select.cur") 16 16, url("data:image/x-icon;base64,AAACAAEAICAAABAAEAAZAgAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAgAAAAIAgGAAAAc3p69AAAAeBJREFUeNrtl7tuE1EQhr85Z30RsaFDwW9AAQUVhSWLkkssNwvyUyDxAuQJeAaqWHgbpADKA1CkCh2PAPQxki97ZijsjUHaOGbtOLLkkbbZs2fnP/8/M2cGtttMps+N+P7LsRUHERUGIGJx3zxAIhKK/sYVOrmZtI+sMRH9NnGctY+skb2/dgCtQzwi5jzNct09KNd46HxoImKtQ/zmJADSMbpqKK0EQIpIuHIMrNl2AG4cgOTleZxcDuz8J1H9HmkKsavSA9Bh6Eb4JFu7bG8So4jY4iwQsQQWVbYA0OnZ4AJzsEHSlcDifVekoZnMyut+qPJYR/ksaMDj0tTQpoXpJ+bdk3Z/UkKjyPl8EK6C+iGnyUv5lfmaSzAroa33VO7c0rPKbXc/jHIFmuNV0MmUTVcSZFE0GfgKjM/5Pqrx6OQp44ztf7bd3UMFFLmeaDNU6wMsPwhntDzr2351CQkE1/Ql9wYgTPSdoV+vkmA45PRLrgQFrNOzF36PY4DwOz342C19Ws9dsHwa1i5o9FKL++Y3koattyYnryV0PpjOMaPJKwnZ2q4U7wBsrCMyVm/JCjNggkRlXFTG8f+96ILreMmB5HlCo+Q4NiBVDj7H/MjSeMPT0ZaPZls8nK7J/gDXmdiuzJN1bAAAAABJRU5ErkJggg==") 16 16;
 }
