@@ -2,46 +2,146 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/icons/blob_fidget_icon.png" />
-    <link rel="apple-touch-icon" href="/icons/blob_fidget_logo.png" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"
     />
-    <meta name="theme-color" content="#0a0a0c" />
+    <script>
+      /* Show the saved blob colour from the very first paint (only if the visitor allowed saved settings). */
+      (function () {
+        try {
+          var c = JSON.parse(localStorage.getItem("blob-fidget:consent") || "null");
+          var h = localStorage.getItem("blob-fidget:color");
+          if (c && c.preferences === true && Date.now() - c.at < 31536e6 && /^#[0-9a-f]{6}$/i.test(h)) {
+            document.documentElement.style.setProperty("--accent", h);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <title>Blob Fidget: a squishy physics blob you can drag and stretch</title>
     <meta
       name="description"
-      content="An incredibly satisfying visual blob. Drag, stretch, and interact with a physics-based colorful blob."
+      content="Blob Fidget is a free, squishy physics blob you can drag, stretch, shake and recolor right in your browser. Also available as a desktop overlay."
     />
-    <title>Blob Fidget</title>
+    <meta
+      name="keywords"
+      content="blob fidget, fidget toy, squishy blob, physics toy, interactive blob, stress relief, browser toy, desktop overlay"
+    />
     <link rel="canonical" href="https://blob-fidget.jymer1102.com/" />
+    <link rel="alternate" hreflang="en" href="https://blob-fidget.jymer1102.com/" />
+    <link rel="alternate" hreflang="x-default" href="https://blob-fidget.jymer1102.com/" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="author" content="jymer1102" />
+    <meta name="application-name" content="Blob Fidget" />
+    <meta name="apple-mobile-web-app-title" content="Blob Fidget" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Icons (the favicon is redrawn in the blob's colour by /js/theme.js) -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="author" href="https://jymer1102.com" />
 
     <!-- Social card (Open Graph + Twitter/X) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Blob Fidget" />
-    <meta property="og:title" content="Blob Fidget" />
-    <meta property="og:description" content="A squishy blob you can drag, stretch and shake." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Blob Fidget: a squishy physics blob you can drag and stretch" />
+    <meta
+      property="og:description"
+      content="A free, squishy physics blob you can drag, stretch, shake and recolor. In your browser or on your desktop."
+    />
     <meta property="og:url" content="https://blob-fidget.jymer1102.com/" />
-    <meta property="og:image" content="https://blob-fidget.jymer1102.com/icons/blob_fidget_logo.png" />
+    <meta property="og:image" content="https://blob-fidget.jymer1102.com/icons/og-image.png" />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="472" />
-    <meta property="og:image:height" content="472" />
-    <meta property="og:image:alt" content="A glowing blue blob" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="A glossy blue blob" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Blob Fidget" />
-    <meta name="twitter:description" content="A squishy blob you can drag, stretch and shake." />
-    <meta name="twitter:image" content="https://blob-fidget.jymer1102.com/icons/blob_fidget_logo.png" />
-    <meta name="twitter:image:alt" content="A glowing blue blob" />
+    <meta name="twitter:title" content="Blob Fidget: a squishy physics blob you can drag and stretch" />
+    <meta
+      name="twitter:description"
+      content="A free, squishy physics blob you can drag, stretch, shake and recolor. In your browser or on your desktop."
+    />
+    <meta name="twitter:image" content="https://blob-fidget.jymer1102.com/icons/og-image.png" />
+    <meta name="twitter:image:alt" content="A glossy blue blob" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     />
-    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/consent.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://blob-fidget.jymer1102.com/#website",
+            "url": "https://blob-fidget.jymer1102.com/",
+            "name": "Blob Fidget",
+            "description": "A squishy physics blob you can drag, stretch, shake and recolor.",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://blob-fidget.jymer1102.com/#author" }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://blob-fidget.jymer1102.com/#app",
+            "name": "Blob Fidget",
+            "url": "https://blob-fidget.jymer1102.com/",
+            "description": "An interactive, physics-based blob. Drag it, stretch it, shake it, lock it to your cursor and change its color. Also runs as a transparent desktop overlay.",
+            "applicationCategory": "EntertainmentApplication",
+            "operatingSystem": "Any (web browser); desktop version for Windows, macOS and Linux",
+            "browserRequirements": "Requires a modern browser with JavaScript and HTML canvas.",
+            "image": "https://blob-fidget.jymer1102.com/icons/og-image.png",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "license": "https://opensource.org/license/mit",
+            "codeRepository": "https://github.com/jymer1102/Blob-Fidget",
+            "author": { "@id": "https://blob-fidget.jymer1102.com/#author" },
+            "isPartOf": { "@id": "https://blob-fidget.jymer1102.com/#website" }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://blob-fidget.jymer1102.com/#author",
+            "name": "jymer1102",
+            "url": "https://jymer1102.com"
+          }
+        ]
+      }
+    </script>
     <script type="module" src="/js/main.js"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <main id="root">
+      <h1 class="sr-only">Blob Fidget</h1>
+      <p class="sr-only">
+        A squishy, physics-based blob. Drag it, stretch it, shake it, lock it to your cursor and change its color.
+      </p>
+      <noscript>
+        <p class="no-js">
+          Blob Fidget needs JavaScript to run. It is a free, squishy physics blob you can drag, stretch and recolor in your
+          browser, and there is also a desktop version: see
+          <a href="https://github.com/jymer1102/Blob-Fidget">the project on GitHub</a>.
+        </p>
+      </noscript>
+    </main>
+    <nav class="legal-links" data-ui="true" aria-label="Legal">
+      <a href="/terms/">Terms</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/cookies/">Cookies</a>
+      <button type="button" data-cookie-settings>Cookie settings</button>
+    </nav>
   </body>
 </html>
