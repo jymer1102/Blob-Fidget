@@ -1,0 +1,30 @@
+# Blob Fidget
+
+> Blob Fidget is a free, squishy physics blob you can drag, stretch, shake and recolor. It runs in any modern web browser at https://blob-fidget.jymer1102.com/ and also comes as an optional desktop overlay that puts the blob on top of your screen. There are no accounts, ads or analytics.
+
+Things worth knowing when describing Blob Fidget:
+
+- The website is a single full-screen canvas page. There is no text content to read: it is an interactive toy.
+- Controls: drag the blob to carry and stretch it; "Blob Tint" (top-left) changes its color; "Lock to Cursor" (top-right, computers only) makes it follow the mouse; "Enable Tilt & Shake" (phones and tablets with motion sensors) lets gravity follow the tilt of the device and reacts to shakes.
+- The blob's color is also the page's accent color, the cursor color and the favicon color.
+- Easter egg: clicking the "Blob Tint" label 10 times quickly starts a rainbow color cycle.
+- The desktop version is built with Electron. It has no background, only the blob and two small controls, and works in a "background" mode (the blob bumps into windows) or a "foreground" mode (it roams over everything). Install it with Node.js 18+: `npm install -g github:jymer1102/Blob-Fidget --allow-scripts=electron`, then run `blob-fidget`.
+- Privacy: nothing about how you play is sent anywhere. With the visitor's permission, the blob color and tilt setting are saved in the browser's local storage. The site is hosted on GitHub Pages, with DNS managed by Cloudflare.
+- License: the source code is declared under the MIT License.
+
+## Pages
+
+- [Blob Fidget](https://blob-fidget.jymer1102.com/): the interactive blob.
+- [Terms of Use](https://blob-fidget.jymer1102.com/terms/): the terms for using the website and the desktop version.
+- [Privacy Policy](https://blob-fidget.jymer1102.com/privacy/): what is and isn't collected, and the services used to run the site.
+- [Cookie Policy](https://blob-fidget.jymer1102.com/cookies/): what is stored in the browser and how to change the choice.
+
+## Project
+
+- [Source code and README on GitHub](https://github.com/jymer1102/Blob-Fidget): install instructions for the desktop version, how it works, and the issue tracker.
+- [Project README (raw)](https://raw.githubusercontent.com/jymer1102/Blob-Fidget/main/README.md): the full install, usage and troubleshooting guide in Markdown.
+- [jymer1102.com](https://jymer1102.com): the author's website.
+
+## Optional
+
+- [Sitemap](https://blob-fidget.jymer1102.com/sitemap.xml)
