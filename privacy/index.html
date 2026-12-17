@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+/* Show the saved blob colour from the very first paint (only if the visitor allowed saved settings). */
+(function () {
+  try {
+    var c = JSON.parse(localStorage.getItem("blob-fidget:consent") || "null");
+    var h = localStorage.getItem("blob-fidget:color");
+    if (c && c.preferences === true && Date.now() - c.at < 31536e6 && /^#[0-9a-f]{6}$/i.test(h)) {
+      document.documentElement.style.setProperty("--accent", h);
+    }
+  } catch (e) {}
+})();
+</script>
+    <title>Privacy Policy | Blob Fidget</title>
+    <meta name="description" content="How Blob Fidget handles your information: no accounts, ads or tracking, optional saved settings on your own device, and the services that host the site." />
+    <link rel="canonical" href="https://blob-fidget.jymer1102.com/privacy/" />
+    <link rel="alternate" hreflang="en" href="https://blob-fidget.jymer1102.com/privacy/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="jymer1102" />
+    <meta name="application-name" content="Blob Fidget" />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Blob Fidget" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Privacy Policy | Blob Fidget" />
+    <meta property="og:description" content="How Blob Fidget handles your information: no accounts, ads or tracking, optional saved settings on your own device, and the services that host the site." />
+    <meta property="og:url" content="https://blob-fidget.jymer1102.com/privacy/" />
+    <meta property="og:image" content="https://blob-fidget.jymer1102.com/icons/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="A glossy blue blob" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Privacy Policy | Blob Fidget" />
+    <meta name="twitter:description" content="How Blob Fidget handles your information: no accounts, ads or tracking, optional saved settings on your own device, and the services that host the site." />
+    <meta name="twitter:image" content="https://blob-fidget.jymer1102.com/icons/og-image.png" />
+    <meta name="twitter:image:alt" content="A glossy blue blob" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="/css/legal.css" />
+    <link rel="stylesheet" href="/css/consent.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Privacy Policy | Blob Fidget",
+  "url": "https://blob-fidget.jymer1102.com/privacy/",
+  "description": "How Blob Fidget handles your information: no accounts, ads or tracking, optional saved settings on your own device, and the services that host the site.",
+  "inLanguage": "en",
+  "dateModified": "2026-12-16",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Blob Fidget",
+    "url": "https://blob-fidget.jymer1102.com/"
+  },
+  "breadcrumb": {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Blob Fidget",
+        "item": "https://blob-fidget.jymer1102.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Privacy Policy",
+        "item": "https://blob-fidget.jymer1102.com/privacy/"
+      }
+    ]
+  }
+}
+    </script>
+    <script type="module" src="/js/site.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>Blob Fidget</a>
+      <nav class="site-nav" aria-label="Legal pages"><a href="/terms/">Terms</a><a href="/privacy/" aria-current="page">Privacy</a><a href="/cookies/">Cookies</a></nav>
+    </header>
+    <main id="content">
+      <article class="doc">
+        <p class="doc-meta">Last updated <time datetime="2026-12-16">December 16, 2026</time></p>
+        <h1>Privacy Policy</h1>
+        <p class="lede">Blob Fidget is built to need almost nothing from you. This page explains the little it does handle and the services that run the site.</p>
+        <div class="summary"><h2>The short version</h2>
+<ul>
+<li>No accounts, no ads, no analytics, no tracking pixels, and we never sell data.</li>
+<li>The blob runs in your browser. What you do with it (dragging, color, sound, tilt) isn't sent to us.</li>
+<li>If you allow it, your blob color and tilt setting are saved on your own device.</li>
+<li>Like any website, the services that host and deliver it (GitHub, Cloudflare) see technical data such as your IP address when your browser asks for the page.</li>
+</ul></div>
+        
+        <nav aria-label="On this page"><ul class="toc"><li><a href="#who">1. Who we are</a></li><li><a href="#not-collected">2. What we don't collect</a></li><li><a href="#on-device">3. What is stored on your device</a></li><li><a href="#technical-data">4. What the services behind the site can see</a></li><li><a href="#services">5. Services we use</a></li><li><a href="#sensors">6. Motion sensors, sound and the desktop version</a></li><li><a href="#use">7. How we use information</a></li><li><a href="#sharing">8. Sharing and selling</a></li><li><a href="#transfers">9. International transfers</a></li><li><a href="#retention">10. How long things are kept</a></li><li><a href="#rights">11. Your choices and rights</a></li><li><a href="#children">12. Children</a></li><li><a href="#security">13. Security</a></li><li><a href="#changes">14. Changes to this policy</a></li></ul></nav>
+        <section id="who"><h2>1. Who we are</h2><p>Blob Fidget is run by <strong>jymer1102</strong> (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;the operator&rdquo;) and is available at <code>blob-fidget.jymer1102.com</code> and as an optional desktop version. For anything in this policy, contact us through <a href="https://github.com/jymer1102/Blob-Fidget/issues" rel="noopener noreferrer" target="_blank">GitHub</a> or <a href="https://jymer1102.com" rel="noopener noreferrer" target="_blank">jymer1102.com</a>.</p></section><section id="not-collected"><h2>2. What we don't collect</h2><ul>
+<li>No names, email addresses, accounts or passwords. There is nothing to sign up for.</li>
+<li>No analytics, advertising or social media trackers, and no fingerprinting.</li>
+<li>No forms, comments or uploads.</li>
+<li>No precise location.</li>
+</ul>
+<p>We don't have a server of our own that processes your visit. The website is a set of static files.</p></section><section id="on-device"><h2>3. What is stored on your device</h2><p>Blob Fidget uses your browser's local storage (similar to cookies). It is described in full in the <a href="/cookies/">Cookie Policy</a>. In short:</p>
+<ul>
+<li>Your answer in the cookie popup is stored, so we don't keep asking. This is necessary and is the only thing stored without a choice from you.</li>
+<li>If you choose <strong>Allow saved settings</strong>, your blob color and your Tilt &amp; Shake setting are saved so they're there next visit. If you choose <strong>Necessary only</strong>, they work for the current visit and aren't remembered.</li>
+</ul>
+<p>This stays on your device. We can't read it, and you can erase it by clearing your browser's site data or by changing your choice.</p></section><section id="technical-data"><h2>4. What the services behind the site can see</h2><p>When your browser loads the website, the companies that deliver it (and Google, which supplies the fonts) receive the usual technical details of any web request: your IP address, browser and device type, language, the address requested and the time. GitHub Pages logs visitor IP addresses for security. If the site is served through Cloudflare, Cloudflare processes the same kind of data to deliver and protect it.</p>
+<p>We use none of this to identify, profile or contact you. The operator can see only aggregate traffic figures (such as request counts and countries) if the hosting tools provide them. Those companies act under their own privacy policies, linked below. Their legal basis for this processing (for example under the GDPR) is their legitimate interest in running and securing their services.</p></section><section id="services"><h2>5. Services we use</h2><p>This is every outside service involved in running Blob Fidget:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Service</th><th>What it's for</th><th>Data it handles</th><th>More</th></tr></thead>
+<tbody><tr><td><strong>Northwest Registered Agent</strong></td><td>Registrar for the domain name jymer1102.com, of which blob-fidget.jymer1102.com is a subdomain.</td><td>Holds the domain owner's registration details, with domain privacy so they aren't shown in public records. Does not receive visitor data.</td><td><a href="https://www.northwestregisteredagent.com/privacy-policy" rel="noopener noreferrer" target="_blank">Policy</a></td></tr><tr><td><strong>Cloudflare</strong></td><td>Manages the domain's DNS and may also act as a content delivery network, proxy and security layer in front of the site.</td><td>When requests pass through Cloudflare, it processes technical data such as your IP address, browser type, the pages requested and security signals, and may set a strictly necessary security cookie. The operator can see aggregate traffic statistics in the Cloudflare dashboard.</td><td><a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer" target="_blank">Policy</a></td></tr><tr><td><strong>GitHub Pages (GitHub, Inc.)</strong></td><td>Hosts the website's files.</td><td>Logs visitors' IP addresses and technical information for security, whether or not you're signed in to GitHub.</td><td><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" rel="noopener noreferrer" target="_blank">Policy</a></td></tr><tr><td><strong>GitHub</strong></td><td>Hosts the public source code, issue tracker and the download used by the desktop version.</td><td>Only if you visit the repository or take part in it. What you post there is public and handled under GitHub's privacy statement.</td><td><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener noreferrer" target="_blank">Policy</a></td></tr><tr><td><strong>Google Fonts (Google LLC)</strong></td><td>Delivers the typefaces (Inter, JetBrains Mono and Space Grotesk) that the pages use.</td><td>Your browser requests the fonts directly from Google, so Google receives your IP address and browser details to deliver them. Google says its font service does not set cookies in your browser.</td><td><a href="https://developers.google.com/fonts/faq/privacy" rel="noopener noreferrer" target="_blank">Policy</a></td></tr><tr><td><strong>Let&rsquo;s Encrypt</strong></td><td>Certificate authority whose certificates keep the connection to the site encrypted (HTTPS); arranged through GitHub Pages.</td><td>Does not receive visitor data.</td><td><a href="https://letsencrypt.org/privacy/" rel="noopener noreferrer" target="_blank">Policy</a></td></tr><tr><td><strong>npm and Electron downloads</strong></td><td>Used only if you install the desktop version. Your computer contacts the npm registry (operated by GitHub) and Electron's download location.</td><td>Your computer talks to those services directly, under their policies. We don't see it.</td><td><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener noreferrer" target="_blank">Policy</a></td></tr></tbody></table></div></section><section id="sensors"><h2>6. Motion sensors, sound and the desktop version</h2><p><strong>Motion sensors.</strong> On phones and tablets, Tilt &amp; Shake reads the device's motion and orientation sensors so the blob can fall toward &ldquo;down&rdquo; and react to shakes. Some browsers (iOS Safari, for one) ask your permission first. The readings are used on your device and never sent anywhere.</p>
+<p><strong>Sound.</strong> Sounds are generated by your browser. There is no microphone access and nothing is recorded.</p>
+<p><strong>Desktop version.</strong> It works offline and sends nothing anywhere. It saves your blob color and display mode in a settings file in the app's data folder on your computer, and in background mode it reads the position of your open windows (used live, not stored) so the blob can bump into them.</p></section><section id="use"><h2>7. How we use information</h2><p>Saved settings are used only to restore your blob color and tilt setting. Technical data handled by hosting providers is used by them to deliver and secure the site. We don't use anything for advertising, profiling or automated decisions.</p></section><section id="sharing"><h2>8. Sharing and selling</h2><p>We don't sell or share personal information, and we don't use it for targeted advertising. The only recipients of technical data are the service providers listed above, which handle it as part of delivering the site.</p></section><section id="transfers"><h2>9. International transfers</h2><p>GitHub and Cloudflare operate globally, including in the United States. Your request for a page may therefore be processed in a country other than your own. Those companies describe their safeguards in their own policies.</p></section><section id="retention"><h2>10. How long things are kept</h2><p>Your cookie choice is kept for up to 12 months, then we ask again. Saved settings stay until you clear your browser data or choose <strong>Necessary only</strong>. Log retention at GitHub and Cloudflare is set by those companies.</p></section><section id="rights"><h2>11. Your choices and rights</h2><p>You can change your cookie choice at any time with <strong>Cookie settings</strong> at the bottom of any page, and you can clear saved settings in your browser.</p>
+<p>Because we don't hold personal information about you, most requests will get the answer that we have nothing to give. Still, depending on where you live (including the EU, the UK and several U.S. states such as California), you may have the right to access, correct or delete personal information, to object to or restrict its use, to take it with you, to withdraw consent, and to complain to your local data protection authority. Contact us to ask. We won't treat you differently for using these rights.</p>
+<p>We don't track you, so there is nothing to opt out of, and we treat browser signals such as Global Privacy Control and Do Not Track as honored by default.</p></section><section id="children"><h2>12. Children</h2><p>Blob Fidget doesn't knowingly collect personal information from anyone, including children under 13. If you believe a child has given us personal information, contact us and we'll look into it.</p></section><section id="security"><h2>13. Security</h2><p>The site is served over HTTPS, and because it collects nothing, there is little to protect. No system is perfectly secure; if you find a problem, please tell us through GitHub.</p></section><section id="changes"><h2>14. Changes to this policy</h2><p>If our practices change, we'll update this page and the &ldquo;Last updated&rdquo; date. If a change affects what is stored on your device, we'll ask for your choice again.</p></section>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>&copy; 2026 jymer1102</p>
+      <nav aria-label="Footer">
+        <a href="/">Back to the blob</a>
+        <a href="/terms/">Terms</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/cookies/">Cookies</a>
+        <button type="button" data-cookie-settings>Cookie settings</button>
+      </nav>
+    </footer>
+  </body>
+</html>
