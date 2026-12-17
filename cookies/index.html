@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+/* Show the saved blob colour from the very first paint (only if the visitor allowed saved settings). */
+(function () {
+  try {
+    var c = JSON.parse(localStorage.getItem("blob-fidget:consent") || "null");
+    var h = localStorage.getItem("blob-fidget:color");
+    if (c && c.preferences === true && Date.now() - c.at < 31536e6 && /^#[0-9a-f]{6}$/i.test(h)) {
+      document.documentElement.style.setProperty("--accent", h);
+    }
+  } catch (e) {}
+})();
+</script>
+    <title>Cookie Policy | Blob Fidget</title>
+    <meta name="description" content="What Blob Fidget stores in your browser: your cookie choice, and (only if you allow it) your blob color and tilt setting. No advertising or analytics cookies." />
+    <link rel="canonical" href="https://blob-fidget.jymer1102.com/cookies/" />
+    <link rel="alternate" hreflang="en" href="https://blob-fidget.jymer1102.com/cookies/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="jymer1102" />
+    <meta name="application-name" content="Blob Fidget" />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Blob Fidget" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Cookie Policy | Blob Fidget" />
+    <meta property="og:description" content="What Blob Fidget stores in your browser: your cookie choice, and (only if you allow it) your blob color and tilt setting. No advertising or analytics cookies." />
+    <meta property="og:url" content="https://blob-fidget.jymer1102.com/cookies/" />
+    <meta property="og:image" content="https://blob-fidget.jymer1102.com/icons/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="A glossy blue blob" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Cookie Policy | Blob Fidget" />
+    <meta name="twitter:description" content="What Blob Fidget stores in your browser: your cookie choice, and (only if you allow it) your blob color and tilt setting. No advertising or analytics cookies." />
+    <meta name="twitter:image" content="https://blob-fidget.jymer1102.com/icons/og-image.png" />
+    <meta name="twitter:image:alt" content="A glossy blue blob" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="/css/legal.css" />
+    <link rel="stylesheet" href="/css/consent.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Cookie Policy | Blob Fidget",
+  "url": "https://blob-fidget.jymer1102.com/cookies/",
+  "description": "What Blob Fidget stores in your browser: your cookie choice, and (only if you allow it) your blob color and tilt setting. No advertising or analytics cookies.",
+  "inLanguage": "en",
+  "dateModified": "2026-12-16",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Blob Fidget",
+    "url": "https://blob-fidget.jymer1102.com/"
+  },
+  "breadcrumb": {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Blob Fidget",
+        "item": "https://blob-fidget.jymer1102.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Cookie Policy",
+        "item": "https://blob-fidget.jymer1102.com/cookies/"
+      }
+    ]
+  }
+}
+    </script>
+    <script type="module" src="/js/site.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>Blob Fidget</a>
+      <nav class="site-nav" aria-label="Legal pages"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/cookies/" aria-current="page">Cookies</a></nav>
+    </header>
+    <main id="content">
+      <article class="doc">
+        <p class="doc-meta">Last updated <time datetime="2026-12-16">December 16, 2026</time></p>
+        <h1>Cookie Policy</h1>
+        <p class="lede">Blob Fidget doesn't set cookies of its own. It uses your browser's local storage for a few small settings, and only the record of your choice is stored without asking.</p>
+        <div class="summary"><h2>The short version</h2>
+<ul>
+<li>No advertising, analytics or social media cookies.</li>
+<li>One necessary item remembers your answer to the cookie popup.</li>
+<li>Two optional items remember your blob color and tilt setting, but only if you choose <strong>Allow saved settings</strong>.</li>
+</ul></div>
+        <div class="status-card">
+<p><strong>Your choice:</strong> <span data-consent-status>You haven't made a choice yet.</span></p>
+<button type="button" class="btn" data-cookie-settings>Change my choice</button>
+</div>
+        <nav aria-label="On this page"><ul class="toc"><li><a href="#what">1. What these technologies are</a></li><li><a href="#stored">2. What Blob Fidget stores</a></li><li><a href="#services">3. Cookies from the services behind the site</a></li><li><a href="#not-used">4. What we don't use</a></li><li><a href="#choices">5. Your choices</a></li><li><a href="#desktop">6. The desktop version</a></li><li><a href="#changes">7. Changes and contact</a></li></ul></nav>
+        <section id="what"><h2>1. What these technologies are</h2><p>Cookies are small files that websites save in your browser. <em>Local storage</em> is a similar browser feature that keeps small pieces of text on your device and, unlike a cookie, isn't sent to the website with every request. Rules about cookies generally cover both, so this policy does too.</p></section><section id="stored"><h2>2. What Blob Fidget stores</h2><div class="table-wrap"><table>
+<thead><tr><th>Name</th><th>Type</th><th>What it does</th><th>Category</th><th>Kept for</th></tr></thead>
+<tbody>
+<tr><td><code>blob-fidget:consent</code></td><td>Local storage</td><td>Remembers your answer in the cookie popup and when you gave it.</td><td>Necessary</td><td>Up to 12 months, then we ask again</td></tr>
+<tr><td><code>blob-fidget:color</code></td><td>Local storage</td><td>Remembers your blob color, so the page's accent color, cursor and favicon match next time.</td><td>Saved settings</td><td>Until you clear your browser data or choose Necessary only</td></tr>
+<tr><td><code>blob-fidget:tilt</code></td><td>Local storage</td><td>Remembers whether Tilt &amp; Shake is on (only on devices with motion sensors).</td><td>Saved settings</td><td>Until you clear your browser data or choose Necessary only</td></tr>
+</tbody></table></div>
+<p><strong>Necessary</strong> items are what make the popup work, so they don't need your consent. <strong>Saved settings</strong> are stored only if you choose <strong>Allow saved settings</strong>. If you choose <strong>Necessary only</strong>, color and tilt still work during your visit; they just aren't remembered.</p></section><section id="services"><h2>3. Cookies from the services behind the site</h2><p>Blob Fidget's pages don't load anything from advertisers or analytics companies. The only outside resource they load is the typefaces from Google Fonts, and Google says that service does not set cookies in your browser. We set no third-party cookies.</p>
+<p>The site is hosted on GitHub Pages, and Cloudflare manages its domain. If requests pass through Cloudflare's network, it may set a strictly necessary security cookie (for example <code>__cf_bm</code>, used to tell people from bots) in your browser. Cloudflare describes its cookies in its own documentation. We don't control them and can't switch them off through this popup.</p></section><section id="not-used"><h2>4. What we don't use</h2><ul>
+<li>Analytics or statistics tools</li>
+<li>Advertising or retargeting cookies</li>
+<li>Social media plug-ins or pixels</li>
+<li>Fingerprinting or cross-site tracking</li>
+</ul></section><section id="choices"><h2>5. Your choices</h2><ul>
+<li><strong>Change your mind:</strong> use <strong>Cookie settings</strong> at the bottom of any page, or the button above. Choosing <strong>Necessary only</strong> deletes any saved settings.</li>
+<li><strong>Clear everything:</strong> remove this site's data in your browser's settings.</li>
+<li><strong>Block storage:</strong> browsers can block local storage and cookies. Blob Fidget keeps working; it just forgets your settings.</li>
+</ul></section><section id="desktop"><h2>6. The desktop version</h2><p>The desktop version doesn't use cookies or a cookie popup. It saves your blob color and display mode in a settings file in the app's data folder on your computer, and nothing is sent anywhere.</p></section><section id="changes"><h2>7. Changes and contact</h2><p>If we change what is stored, we'll update this page and the &ldquo;Last updated&rdquo; date, and ask for your choice again. Questions? See the <a href="/privacy/#who">Privacy Policy</a> for how to reach us, or use <a href="https://github.com/jymer1102/Blob-Fidget/issues" rel="noopener noreferrer" target="_blank">GitHub</a>.</p></section>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>&copy; 2026 jymer1102</p>
+      <nav aria-label="Footer">
+        <a href="/">Back to the blob</a>
+        <a href="/terms/">Terms</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/cookies/">Cookies</a>
+        <button type="button" data-cookie-settings>Cookie settings</button>
+      </nav>
+    </footer>
+  </body>
+</html>
