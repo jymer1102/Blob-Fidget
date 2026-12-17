@@ -60,16 +60,20 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-html,
-body,
-body * {
-  cursor: var(--cursor-precision), crosshair;
-}
-
+/* The legal pages use the browser's normal cursors (arrow, text beam, pointing hand),
+   not the blob page's coloured precision cursor. Nothing sets `cursor` on the page
+   itself, so the browser decides; only clickable things get the pointing hand. */
 a,
 button,
 summary {
-  cursor: var(--cursor-pointer), pointer;
+  cursor: pointer;
+}
+
+/* The cookie popup's own rules (css/consent.css, which loads after this file) use the
+   blob page's custom pointer; on these pages it should be the normal hand too. */
+.consent .consent-btn,
+.consent .consent-links a {
+  cursor: pointer;
 }
 
 ::selection {
