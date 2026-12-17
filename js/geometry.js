@@ -109,7 +109,28 @@ export function hueToHex(hue) {
   );
 }
 
-/** Reads --accent from style.css so the blob's default tint follows it. */
+/** HSL (degrees, 0-100, 0-100) to "#rrggbb". */
+export function hslToHex(h, s, l) {
+  const sat = clamp(s, 0, 100) / 100;
+  const light = clamp(l, 0, 100) / 100;
+  const a = sat * Math.min(light, 1 - light);
+  const channel = (n) => {
+    const k = (n + h / 30) % 12;
+    return light - a * Math.max(-1, Math.min(k - 3, Math.min(9 - k, 1)));
+  };
+  return "#" + [channel(0), channel(8), channel(4)].map((v) => Math.round(255 * v).toString(16).padStart(2, "0")).join("");
+}
+
+/** WCAG relative luminance (0 = black, 1 = white). */
+export function relativeLuminance({ r, g, b }) {
+  const lin = (v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/** Reads --accent from css/style.css so the blob's default tint follows it. */
 export function readAccentColor() {
   try {
     let v = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim().toLowerCase();
