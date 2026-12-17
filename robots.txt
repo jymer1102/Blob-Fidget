@@ -1,0 +1,8 @@
+# Blob Fidget: everyone is welcome, including search engines and AI crawlers.
+User-agent: *
+Allow: /
+# The desktop overlay page and launcher are not meant to be found on their own.
+Disallow: /desktop/
+Disallow: /bin/
+
+Sitemap: https://blob-fidget.jymer1102.com/sitemap.xml
