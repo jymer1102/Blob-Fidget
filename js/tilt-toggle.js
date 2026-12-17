@@ -8,6 +8,7 @@
  */
 
 import { MOTION } from "./config.js";
+import { readPref, writePref } from "./storage.js";
 
 /* ---------- sensor detection ---------- */
 
@@ -57,20 +58,13 @@ async function requestSensorPermission() {
 
 /* ---------- remembered on/off choice ---------- */
 
+/* Kept on this device only if the visitor allowed saved settings (see storage.js). */
 function loadPreference() {
-  try {
-    return localStorage.getItem(MOTION.STORAGE_KEY) !== "off";
-  } catch {
-    return true;
-  }
+  return readPref(MOTION.STORAGE_KEY) !== "off";
 }
 
 function savePreference(on) {
-  try {
-    localStorage.setItem(MOTION.STORAGE_KEY, on ? "on" : "off");
-  } catch {
-    /* private mode etc. - ignore */
-  }
+  writePref(MOTION.STORAGE_KEY, on ? "on" : "off");
 }
 
 /* ---------- the button ---------- */
