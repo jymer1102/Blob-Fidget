@@ -66,10 +66,17 @@ export const MOTION = {
 
 /** Rendering */
 export const RENDER = {
-  BACKGROUND: "#0a0a0c", // must match --bg in style.css
+  BACKGROUND: "#0a0a0c", // must match --bg in css/style.css
   FALLBACK_COLOR: "#4faafe",
   LIGHT_ANGLE: -Math.PI * 0.75, // where the light comes from (radians, y points down): upper left
   MAX_DPR: 2,
+};
+
+/** Where the visitor's saved choices live (browser localStorage, only with consent). */
+export const STORAGE = {
+  CONSENT_KEY: "blob-fidget:consent",
+  COLOR_KEY: "blob-fidget:color",
+  CONSENT_MAX_AGE_MS: 365 * 24 * 60 * 60 * 1000, // ask again after 12 months
 };
 
 /** Throttles so sounds never machine-gun (ms). */
