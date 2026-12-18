@@ -214,7 +214,10 @@ async function updateFavicon(hex) {
       faviconLink.type = "image/png";
       document.head.append(faviconLink);
     }
-    faviconLink.href = faviconOut.toDataURL("image/png");
+    const dataUrl = faviconOut.toDataURL("image/png");
+    faviconLink.href = dataUrl;
+    // Pages that show the favicon in their header (the legal pages' top-left icon) stay in step with the tab icon.
+    for (const img of document.querySelectorAll("img[data-favicon]")) img.src = dataUrl;
   } catch {
     /* keep whatever icon the page already has */
   }
