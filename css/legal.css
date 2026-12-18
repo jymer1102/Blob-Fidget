@@ -60,20 +60,22 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* The legal pages use the browser's normal cursors (arrow, text beam, pointing hand),
-   not the blob page's coloured precision cursor. Nothing sets `cursor` on the page
-   itself, so the browser decides; only clickable things get the pointing hand. */
-a,
-button,
-summary {
-  cursor: pointer;
+/* Cursors: the same custom ones as the blob page. The arrow is used everywhere and the
+   pointing hand on anything clickable. js/theme.js (started by js/site.js) repaints the
+   --cursor-* variables in the blob's colour; their starting values are in css/consent.css,
+   and the keywords after the comma are the backup if a cursor image can't load.
+   The cookie popup's buttons and links set the pointer themselves (css/consent.css). */
+html,
+body,
+body * {
+  cursor: var(--cursor-arrow), default;
 }
 
-/* The cookie popup's own rules (css/consent.css, which loads after this file) use the
-   blob page's custom pointer; on these pages it should be the normal hand too. */
-.consent .consent-btn,
-.consent .consent-links a {
-  cursor: pointer;
+body a,
+body button,
+body summary,
+body [role="button"] {
+  cursor: var(--cursor-pointer), pointer;
 }
 
 ::selection {
@@ -143,19 +145,14 @@ button:focus-visible {
   color: var(--accent-text);
 }
 
-/* A tiny blob in the blob's current colour. */
+/* The brand icon is the favicon: the same artwork, and it is recoloured to the blob's
+   colour together with the tab icon (js/theme.js updates every <img data-favicon>). */
 .brand-dot {
-  width: 22px;
-  height: 22px;
+  display: block;
+  width: 24px;
+  height: 24px;
   flex: none;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 32% 26%,
-    color-mix(in srgb, var(--accent) 35%, white) 0,
-    var(--accent) 42%,
-    color-mix(in srgb, var(--accent) 62%, black) 100%
-  );
-  box-shadow: 0 0 16px var(--accent-glow);
+  object-fit: contain;
 }
 
 .site-nav {
